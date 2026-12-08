@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lecture 9</div>
+<h1>Structured Query Language (SQL)</h1><p>SQL is the standard language of relational databases. It defines tables (DDL), protects them with constraints, and retrieves and changes the data (DML).</p><ul class="goals"><li>Tell the key types apart</li><li>Write CREATE TABLE with constraints</li><li>Write SELECT-FROM-WHERE queries, joins and patterns</li><li>Use INSERT, UPDATE and DELETE safely</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>SQL and data types</h3><p>SQL was first called <b>SEQUEL</b> (Structured English QUEry Language) at IBM and is now an ANSI/ISO standard. It is both a <b>DDL</b> and a <b>DML</b>.</p>
+<ul><li>Numbers: <code>INT</code>, <code>SMALLINT</code>, <code>DECIMAL(i,j)</code>, <code>FLOAT</code></li><li>Text: <code>CHAR(n)</code> fixed length, <code>VARCHAR(n)</code> variable length</li><li>Others: <code>BOOLEAN</code>, <code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code>, <code>INTERVAL</code>, <code>BLOB</code>, <code>CLOB</code></li></ul><div class="check" data-c="0"><div class="q">Quick check: Which type stores text of varying length up to n characters?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>Types of keys</h3><div class="scroll"><table><tr><th>Key</th><th>Meaning</th></tr>
+<tr><td><b>Super key</b></td><td>Any set of attributes that uniquely identifies a row (may include extras)</td></tr>
+<tr><td><b>Candidate key</b></td><td>A minimal super key: no attribute can be removed</td></tr>
+<tr><td><b>Primary key</b></td><td>The candidate key chosen to identify rows: unique and never NULL</td></tr>
+<tr><td><b>Alternate key</b></td><td>A candidate key that was not chosen as primary</td></tr>
+<tr><td><b>Unique key</b></td><td>Unique values, but allows a NULL; a table can have several</td></tr>
+<tr><td><b>Composite key</b></td><td>A key made of two or more attributes together</td></tr>
+<tr><td><b>Foreign key</b></td><td>Refers to a key in another table, linking the tables</td></tr></table></div>
+<div class="ex"><b>Example.</b> EMPLOYEE has EmployeeID and SSN, both unique. Both are candidate keys. If EmployeeID is the primary key, SSN is an alternate key. {EmployeeID, Name} is a super key.</div><div class="check" data-c="1"><div class="q">Quick check: EmployeeID is chosen as the primary key and SSN is also unique. SSN is a…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>Constraints in CREATE TABLE</h3><pre><code>CREATE TABLE EMPLOYEE (
+  Ssn     CHAR(9)      PRIMARY KEY,
+  Fname   VARCHAR(15)  NOT NULL,
+  Salary  DECIMAL(10,2) CHECK (Salary &gt; 0),
+  Email   VARCHAR(40)  UNIQUE,
+  Dno     INT          DEFAULT 1,
+  FOREIGN KEY (Dno) REFERENCES DEPARTMENT(Dnumber)
+     ON DELETE SET NULL  ON UPDATE CASCADE
+);</code></pre>
+<ul><li><b>NOT NULL</b>, <b>DEFAULT</b>, <b>CHECK</b>: attribute constraints.</li><li><b>PRIMARY KEY</b>, <b>UNIQUE</b>: key constraints.</li><li><b>FOREIGN KEY</b>: <b>referential integrity</b>. Triggered actions say what happens when the parent row changes: <code>SET NULL</code>, <code>CASCADE</code> or <code>SET DEFAULT</code> (the default is to reject the change).</li></ul><div class="check" data-c="2"><div class="q">Quick check: What does ON DELETE SET NULL do?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>SELECT-FROM-WHERE</h3><pre><code>SELECT   Fname, Lname, Address        -- which columns (like π)
+FROM     EMPLOYEE                     -- which tables
+WHERE    Dno = 5 AND Salary &gt; 30000;  -- which rows (like σ)</code></pre>
+<ul><li><code>SELECT *</code> returns every column; a missing WHERE returns every row.</li><li>An SQL table is a <b>multiset (bag)</b>: duplicates stay unless you write <code>SELECT DISTINCT</code>.</li><li><b>Joins</b>: list tables in FROM and match them in WHERE, or use <code>JOIN … ON</code>.</li><li><b>Aliases</b> fix ambiguous names: <code>FROM EMPLOYEE E, DEPARTMENT D WHERE E.Dno = D.Dnumber</code>.</li></ul><div class="check" data-c="3"><div class="q">Quick check: Which keyword removes duplicate rows from a result?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>Sets, patterns, arithmetic and NULL</h3><ul><li><b>Set operations</b>: <code>UNION</code>, <code>INTERSECT</code>, <code>EXCEPT</code>. Operands must be union-compatible; duplicates are removed (use <code>UNION ALL</code> to keep them).</li>
+<li><b>LIKE</b> patterns: <code>%</code> matches any characters, <code>_</code> matches one. <code>WHERE Address LIKE '%Houston, TX%'</code>.</li>
+<li><b>Arithmetic</b>: <code>SELECT Salary * 1.1</code>; <b>BETWEEN</b>: <code>Salary BETWEEN 30000 AND 40000</code>; <b>ORDER BY</b> sorts results.</li>
+<li><b>NULL</b> means unknown, unavailable or not applicable. Test it with <code>IS NULL</code> / <code>IS NOT NULL</code>, never <code>= NULL</code>. Comparisons with NULL are UNKNOWN (three-valued logic).</li></ul><div class="check" data-c="4"><div class="q">Quick check: How do you find employees with no supervisor?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article><article class="card" id="s5"><h3>INSERT, UPDATE, DELETE</h3><pre><code>INSERT INTO EMPLOYEE (Ssn, Fname, Dno) VALUES ('123456789', 'Amina', 4);
+UPDATE EMPLOYEE SET Salary = Salary * 1.10 WHERE Dno = 5;
+DELETE FROM EMPLOYEE WHERE Ssn = '123456789';</code></pre>
+<ul><li>Each command works on <b>one table</b>; one INSERT can add several rows.</li><li>UPDATE and DELETE affect every row that matches the WHERE.</li></ul>
+<div class="tip"><b>Careful.</b> <code>DELETE FROM EMPLOYEE;</code> with no WHERE removes every row. Constraints may reject or cascade changes.</div><div class="check" data-c="5"><div class="q">Quick check: A DELETE statement without a WHERE clause…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="5"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>Live SQL runner</h3><p class="how">A small COMPANY database runs in your browser (SQLite). Pick an example or a challenge, edit the query and press Run. Needs an internet connection the first time it loads.</p>
+<div class="row" id="sq-ex" style="margin-bottom:10px"></div>
+<textarea id="sq-in" spellcheck="false" style="width:100%;min-height:130px;font:15px/1.5 Consolas,Menlo,monospace;background:var(--code);color:#d8f0e0;border-radius:10px;border:1px solid var(--line);padding:12px"></textarea>
+<div class="row" style="margin:10px 0"><button class="main" id="sq-run" type="button">Run</button><button id="sq-chk" type="button">Check challenge</button><span id="sq-msg" class="fb"></span></div>
+<div id="sq-out"></div>
+<details style="margin-top:10px"><summary>Tables in this database</summary><div id="sq-schema" class="ex"></div></details></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="04_ER_and_EER_Modeling.html">← ER and EER modeling</a><a href="index.html">All lessons</a><a href="06_Functional_Dependencies_and_Normalization.html">Normalization →</a></div>
+</main>
+<script>window.CH={"id": "l05", "sections": ["SQL and data types", "Types of keys", "Constraints in CREATE TABLE", "SELECT-FROM-WHERE", "Sets, patterns, arithmetic and NULL", "INSERT, UPDATE, DELETE"], "checks": [{"q": "Which type stores text of varying length up to n characters?", "o": ["VARCHAR(n)", "CHAR(n)", "DECIMAL(n)", "DATE"], "a": 0, "e": "CHAR is padded to a fixed length."}, {"q": "EmployeeID is chosen as the primary key and SSN is also unique. SSN is a…", "o": ["Alternate key", "Foreign key", "Composite key", "Super key only"], "a": 0, "e": "An unchosen candidate key is an alternate key."}, {"q": "What does ON DELETE SET NULL do?", "o": ["Sets the child's foreign key to NULL when the parent row is deleted", "Deletes the child rows too", "Blocks every delete on the parent", "Turns NULL into a default value"], "a": 0, "e": "CASCADE would delete the child rows instead."}, {"q": "Which keyword removes duplicate rows from a result?", "o": ["DISTINCT", "UNIQUE", "GROUP", "NOT NULL"], "a": 0, "e": "SQL keeps duplicates unless you ask for DISTINCT."}, {"q": "How do you find employees with no supervisor?", "o": ["WHERE Super_ssn IS NULL", "WHERE Super_ssn = NULL", "WHERE Super_ssn = 0", "WHERE NULL(Super_ssn)"], "a": 0, "e": "= NULL is never true; use IS NULL."}, {"q": "A DELETE statement without a WHERE clause…", "o": ["Deletes every row in the table", "Deletes nothing", "Deletes the table structure", "Is a syntax error"], "a": 0, "e": "The table stays, but it is empty."}], "terms": [["Primary key", "Unique, never NULL identifier chosen for a table"], ["Candidate key", "A minimal set of attributes that uniquely identifies a row"], ["Super key", "Any attribute set that uniquely identifies a row, possibly with extras"], ["Alternate key", "A candidate key not chosen as the primary key"], ["Unique key", "Enforces unique values but allows a NULL"], ["Composite key", "A key made of two or more attributes"], ["Foreign key", "An attribute that refers to a key in another table"], ["Referential integrity", "Foreign key values must match an existing referenced row"], ["DISTINCT", "Removes duplicate rows from a query result"], ["NULL", "Unknown, unavailable or not applicable value"], ["LIKE", "Pattern matching with % and _"]], "quiz": [{"q": "A primary key must be unique and…", "o": ["Cannot be NULL", "Can be NULL once", "Must be text", "Must be composite"], "a": 0, "e": "Entity integrity: no NULL primary keys."}, {"q": "A table can have…", "o": ["Several unique keys but only one primary key", "Only one unique key", "Several primary keys", "No foreign keys"], "a": 0, "e": "One primary key; any number of unique keys."}, {"q": "A foreign key mainly enforces…", "o": ["Referential integrity", "Atomicity", "Uniqueness of every column", "Removal of NULLs"], "a": 0, "e": "It keeps parent-child links valid."}, {"q": "Which query returns employees whose address contains \"Houston\"?", "o": ["SELECT * FROM EMPLOYEE WHERE Address LIKE '%Houston%';", "SELECT * FROM EMPLOYEE WHERE Address = '%Houston%';", "SELECT * FROM EMPLOYEE WHERE Address IN 'Houston';", "SELECT Houston FROM EMPLOYEE;"], "a": 0, "e": "LIKE with % wildcards."}, {"q": "Which statement gives every employee in department 5 a 10% raise?", "o": ["UPDATE EMPLOYEE SET Salary = Salary * 1.1 WHERE Dno = 5;", "INSERT INTO EMPLOYEE SET Salary = 1.1;", "ALTER EMPLOYEE Salary + 10%;", "SELECT Salary * 1.1 FROM EMPLOYEE;"], "a": 0, "e": "SELECT only displays; UPDATE changes the data."}, {"q": "In SQL, a table is a…", "o": ["Multiset (bag) of tuples", "Strict set of tuples", "Tree of records", "Single row"], "a": 0, "e": "Duplicates are allowed unless constrained."}, {"q": "Which of these is a super key but not a candidate key?", "o": ["{EmployeeID, Name}", "{EmployeeID}", "{SSN}", "{Name}"], "a": 0, "e": "It is unique but not minimal; Name alone is not unique."}, {"q": "UNION, INTERSECT and EXCEPT require the two queries to be…", "o": ["Union-compatible", "Sorted", "From the same table", "Free of NULLs"], "a": 0, "e": "Same number of columns with matching types."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){
+const SETUP=`CREATE TABLE DEPARTMENT(Dnumber INT PRIMARY KEY, Dname TEXT, Mgr_ssn TEXT);
+CREATE TABLE EMPLOYEE(Ssn TEXT PRIMARY KEY, Fname TEXT, Lname TEXT, Salary INT, Dno INT REFERENCES DEPARTMENT(Dnumber), Super_ssn TEXT, Address TEXT);
+CREATE TABLE PROJECT(Pnumber INT PRIMARY KEY, Pname TEXT, Plocation TEXT, Dnum INT);
+CREATE TABLE WORKS_ON(Essn TEXT, Pno INT, Hours REAL, PRIMARY KEY(Essn,Pno));
+INSERT INTO DEPARTMENT VALUES (1,'Headquarters','888665555'),(4,'Administration','987654321'),(5,'Research','333445555');
+INSERT INTO EMPLOYEE VALUES ('123456789','John','Smith',30000,5,'333445555','731 Fondren, Houston, TX'),('333445555','Franklin','Wong',40000,5,'888665555','638 Voss, Houston, TX'),('999887777','Alicia','Zelaya',25000,4,'987654321','3321 Castle, Spring, TX'),('987654321','Jennifer','Wallace',43000,4,'888665555','291 Berry, Bellaire, TX'),('666884444','Ramesh','Narayan',38000,5,'333445555','975 Fire Oak, Humble, TX'),('453453453','Joyce','English',25000,5,'333445555','5631 Rice, Houston, TX'),('987987987','Ahmad','Jabbar',25000,4,'987654321','980 Dallas, Houston, TX'),('888665555','James','Borg',55000,1,NULL,'450 Stone, Houston, TX');
+INSERT INTO PROJECT VALUES (1,'ProductX','Bellaire',5),(2,'ProductY','Sugarland',5),(3,'ProductZ','Houston',5),(10,'Computerization','Stafford',4),(20,'Reorganization','Houston',1),(30,'Newbenefits','Stafford',4);
+INSERT INTO WORKS_ON VALUES ('123456789',1,32.5),('123456789',2,7.5),('666884444',3,40),('453453453',1,20),('453453453',2,20),('333445555',2,10),('333445555',3,10),('333445555',10,10),('333445555',20,10),('999887777',30,30),('999887777',10,10),('987987987',10,35),('987987987',30,5),('987654321',30,20),('987654321',20,15);`;
+const EX=[['All employees','SELECT * FROM EMPLOYEE;'],['Pick columns','SELECT Fname, Lname, Salary\nFROM EMPLOYEE\nWHERE Dno = 5;'],['Join','SELECT E.Fname, E.Lname, D.Dname\nFROM EMPLOYEE E JOIN DEPARTMENT D ON E.Dno = D.Dnumber;'],['LIKE','SELECT Fname, Address\nFROM EMPLOYEE\nWHERE Address LIKE \'%Houston%\';'],['IS NULL','SELECT Fname, Lname\nFROM EMPLOYEE\nWHERE Super_ssn IS NULL;'],['DISTINCT','SELECT DISTINCT Salary FROM EMPLOYEE;']];
+const CH=[['Challenge 1','Names (Fname, Lname) of employees earning more than 30000.','SELECT Fname, Lname FROM EMPLOYEE WHERE Salary > 30000;'],['Challenge 2','Project names located in Houston or Stafford.',"SELECT Pname FROM PROJECT WHERE Plocation IN ('Houston','Stafford');"],['Challenge 3','First names of employees in the Research department (use a join).',"SELECT E.Fname FROM EMPLOYEE E JOIN DEPARTMENT D ON E.Dno = D.Dnumber WHERE D.Dname = 'Research';"],['Challenge 4','Essn and Hours for everyone working more than 20 hours on a project.','SELECT Essn, Hours FROM WORKS_ON WHERE Hours > 20;']];
+let db=null,cur=null;const msg=document.getElementById('sq-msg'),out=document.getElementById('sq-out'),inp=document.getElementById('sq-in');
+const ex=document.getElementById('sq-ex');
+EX.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e[0];b.addEventListener('click',()=>{cur=null;inp.value=e[1];msg.textContent='';run();});ex.appendChild(b);});
+CH.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c[0];b.style.borderColor='var(--warm)';b.addEventListener('click',()=>{cur=c;inp.value='-- '+c[1]+'\n';msg.className='fb';msg.textContent=c[1];out.innerHTML='';inp.focus();});ex.appendChild(b);});
+inp.value=EX[1][1];
+document.getElementById('sq-schema').innerHTML='DEPARTMENT(Dnumber, Dname, Mgr_ssn)<br>EMPLOYEE(Ssn, Fname, Lname, Salary, Dno, Super_ssn, Address)<br>PROJECT(Pnumber, Pname, Plocation, Dnum)<br>WORKS_ON(Essn, Pno, Hours)';
+function exec(q){const r=db.exec(q);return r.length?r[r.length-1]:{columns:[],values:[]};}
+function run(){if(!db){msg.className='fb no';msg.textContent='The SQL engine is still loading…';return null;}
+ try{const r=exec(inp.value);out.innerHTML=r.columns.length?TABLE(r.columns,r.values.map(v=>v.map(x=>x===null?'NULL':x))):'<p>Done. No rows returned.</p>';if(!cur){msg.className='fb ok';msg.textContent=r.values.length+' row(s).';}return r;}
+ catch(e){msg.className='fb no';msg.textContent='Error: '+e.message;return null;}}
+document.getElementById('sq-run').addEventListener('click',run);
+inp.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}});
+document.getElementById('sq-chk').addEventListener('click',()=>{if(!cur){msg.className='fb';msg.textContent='Pick a challenge first.';return;}const r=run();if(!r)return;const w=exec(cur[2]);
+ const norm=x=>x.values.map(v=>v.join('|')).sort().join('\n');const ok=r.columns.length===w.columns.length&&norm(r)===norm(w);msg.className='fb '+(ok?'ok':'no');msg.textContent=ok?'Correct! '+cur[0]+' solved.':'Not yet: expected '+w.values.length+' row(s) with '+w.columns.length+' column(s). One solution: '+cur[2];});
+msg.className='fb';msg.textContent='Loading the SQL engine…';
+const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js';
+s.onload=()=>initSqlJs().then(SQL=>{db=new SQL.Database();db.run(SETUP);msg.className='fb ok';msg.textContent='Ready. Press Run.';run();});
+s.onerror=()=>{msg.className='fb no';msg.textContent='Could not load the SQL engine. Connect to the internet and reload the page.';};
+document.head.appendChild(s);};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

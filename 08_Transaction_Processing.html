@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transactions · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lecture 13</div>
+<h1>Transaction Processing Concepts</h1><p>A transaction is a logical unit of database work that must be done completely or not at all, even when many users and failures are involved.</p><ul class="goals"><li>Define a transaction and its operations</li><li>List the types of failure</li><li>Trace the transaction state diagram</li><li>Explain commit, rollback, the system log and ACID</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>Single-user vs multiuser and transactions</h3><p>A <b>single-user</b> DBMS serves one user at a time; a <b>multiuser</b> DBMS (banks, airlines) serves many at once by <b>interleaving</b> their operations.</p>
+<p>A <b>transaction</b> is an executing program that forms a logical unit of database processing, marked by <b>Begin</b> and <b>End transaction</b>. Its basic operations are:</p>
+<ul><li><code>read_item(X)</code>: copy item X from the database (via a buffer) into a program variable.</li><li><code>write_item(X)</code>: write the program variable back to item X.</li></ul>
+<pre><code>T1:  read_item(A);  A := A - 50;  write_item(A);   -- withdraw from A
+     read_item(B);  B := B + 50;  write_item(B);   -- deposit to B</code></pre><div class="check" data-c="0"><div class="q">Quick check: Which operation copies a database item into a program variable?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>Why recovery is needed: failures</h3><p>If a transaction fails halfway, the DBMS must make sure its partial changes do not stay in the database. Failure types:</p><ol>
+<li><b>Computer (system) crash</b>: hardware, software or network error during execution.</li>
+<li><b>Transaction or system error</b>: an operation such as integer overflow or division by zero, bad parameters, a logic error, or the user interrupting.</li>
+<li><b>Local errors or exceptions</b> detected by the transaction, such as data not found. (These should be programmed for.)</li>
+<li><b>Concurrency control enforcement</b>: the DBMS aborts the transaction to keep the schedule serializable or to break a <b>deadlock</b>.</li>
+<li><b>Disk failure</b>: a read or write head crash loses blocks.</li><li><b>Physical problems and catastrophes</b>: fire, theft, power failure.</li></ol><div class="check" data-c="1"><div class="q">Quick check: The DBMS aborts a transaction because two transactions are deadlocked. Which failure type is this?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>Transaction states</h3><ul><li><b>Active</b>: the initial state while the transaction executes reads and writes.</li><li><b>Partially committed</b>: the last statement has run; the DBMS checks it can make the changes permanent.</li><li><b>Committed</b>: completed successfully; its changes are permanent.</li><li><b>Failed</b>: normal execution cannot continue.</li><li><b>Aborted (terminated)</b>: rolled back, and the database is restored to its state before the transaction.</li></ul>
+<p>The <b>recovery manager</b> tracks <code>begin_transaction</code>, <code>read</code>, <code>write</code>, <code>end_transaction</code>, <code>commit_transaction</code> (successful end, will not be undone) and <code>rollback</code>/<code>abort</code> (unsuccessful end, changes undone).</p><div class="check" data-c="2"><div class="q">Quick check: After its final statement runs, a transaction is…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>The system log and commit point</h3><p>The <b>system log</b> records every operation so the DBMS can recover. Typical entries:</p>
+<pre><code>[start_transaction, T]
+[write_item, T, X, old_value, new_value]
+[read_item, T, X]
+[commit, T]
+[abort, T]</code></pre>
+<p>A transaction reaches its <b>commit point</b> when all its operations have succeeded and are recorded in the log. After that its effects are <b>permanent</b>; recovery will never treat it as incomplete. Transactions without a commit record are <b>undone</b> after a crash; committed ones may be <b>redone</b>.</p><div class="check" data-c="3"><div class="q">Quick check: Which log record stores both the old and the new value of an item?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>ACID, serializability and deadlock</h3><ul><li><b>Atomicity</b>: all or nothing.</li><li><b>Consistency</b>: a correct transaction takes the database from one consistent state to another.</li><li><b>Isolation</b>: a transaction should not see other transactions' partial work.</li><li><b>Durability</b>: committed changes survive any failure.</li></ul>
+<p>A <b>schedule</b> interleaves the operations of several transactions. It is <b>serializable</b> if it gives the same result as some serial (one-after-another) order.</p>
+<p>A <b>deadlock</b> happens when each transaction in a set waits for an item locked by another in the set. Its characteristics: mutual exclusion, hold and wait, no preemption and circular wait.</p><div class="check" data-c="4"><div class="q">Quick check: Which ACID property guarantees that committed changes survive a crash?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>Drive a transaction through its states</h3><p class="how">Press the events in order to move the transaction. Only valid moves are allowed.</p>
+<div id="tx-svg"></div><div class="row" id="tx-btns" style="margin:10px 0"></div><div class="ex" id="tx-log" style="font-family:Consolas,Menlo,monospace;font-size:14.5px;min-height:60px"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="07_File_Structures_Indexing_Hashing.html">← Files, indexing and hashing</a><a href="index.html">All lessons</a><a href="09_Concurrency_Control_and_Recovery.html">Concurrency control →</a></div>
+</main>
+<script>window.CH={"id": "l08", "sections": ["Single-user vs multiuser and transactions", "Why recovery is needed: failures", "Transaction states", "The system log and commit point", "ACID, serializability and deadlock"], "checks": [{"q": "Which operation copies a database item into a program variable?", "o": ["read_item(X)", "write_item(X)", "commit", "rollback"], "a": 0, "e": "write_item does the reverse."}, {"q": "The DBMS aborts a transaction because two transactions are deadlocked. Which failure type is this?", "o": ["Concurrency control enforcement", "Disk failure", "Computer crash", "Local exception"], "a": 0, "e": "The concurrency control method chose to abort it."}, {"q": "After its final statement runs, a transaction is…", "o": ["Partially committed", "Committed", "Active", "Aborted"], "a": 0, "e": "It is committed only after the DBMS confirms the changes can be made permanent."}, {"q": "Which log record stores both the old and the new value of an item?", "o": ["[write_item, T, X, old_value, new_value]", "[read_item, T, X]", "[commit, T]", "[start_transaction, T]"], "a": 0, "e": "Old values allow undo; new values allow redo."}, {"q": "Which ACID property guarantees that committed changes survive a crash?", "o": ["Durability", "Atomicity", "Isolation", "Consistency"], "a": 0, "e": "Durability = permanence after commit."}], "terms": [["Transaction", "A logical unit of database work: all or nothing"], ["read_item(X)", "Reads item X into a program variable"], ["write_item(X)", "Writes a program variable back to item X"], ["Commit", "Successful end; the changes become permanent"], ["Rollback (abort)", "Unsuccessful end; the changes are undone"], ["System log", "A record of transaction operations used for recovery"], ["Commit point", "All operations done and logged; effects are permanent"], ["Atomicity", "A transaction happens completely or not at all"], ["Isolation", "Transactions do not see each other's partial work"], ["Durability", "Committed changes survive failures"], ["Serializable schedule", "Gives the same result as some serial order"], ["Deadlock", "Transactions each wait for items held by the others"]], "quiz": [{"q": "A transaction that has reached its commit point…", "o": ["Has permanent effects that recovery will not discard", "Can still be treated as never completed", "Is in the failed state", "Must be rolled back after a crash"], "a": 0, "e": "Committed work is durable."}, {"q": "Which state comes right after Active when the last statement finishes?", "o": ["Partially committed", "Committed", "Aborted", "Failed"], "a": 0, "e": "The DBMS then checks before committing."}, {"q": "An integer overflow during a transaction is a…", "o": ["Transaction or system error", "Disk failure", "Catastrophe", "Deadlock"], "a": 0, "e": "An operation inside the transaction failed."}, {"q": "Which property means \"all or nothing\"?", "o": ["Atomicity", "Durability", "Isolation", "Consistency"], "a": 0, "e": "Atomicity prevents half-done transactions."}, {"q": "A schedule is serializable if…", "o": ["Its result equals some serial execution of the same transactions", "It runs on one CPU", "It never uses locks", "It has no reads"], "a": 0, "e": "Serial order is the gold standard for correctness."}, {"q": "Why does a multiuser DBMS interleave transactions?", "o": ["To keep the CPU and disks busy and serve many users at once", "To make results random", "To avoid using a log", "To skip recovery"], "a": 0, "e": "Interleaving improves throughput."}, {"q": "After a crash, a transaction with no commit record in the log is…", "o": ["Undone", "Redone", "Committed automatically", "Ignored"], "a": 0, "e": "Its partial changes must be removed."}, {"q": "Which is a characteristic of deadlock?", "o": ["Circular wait", "Every transaction commits", "No locks are held", "Transactions run one at a time"], "a": 0, "e": "Each waits for the next in a cycle."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){
+const S={none:[80,20],active:[80,130],partial:[330,60],committed:[580,60],failed:[330,200],aborted:[580,200]};
+const N={none:'(start)',active:'Active',partial:'Partially committed',committed:'Committed',failed:'Failed',aborted:'Aborted'};
+const E=[['Begin transaction','none','active','[start_transaction, T1]'],['read / write','active','active','[write_item, T1, A, 500, 450]'],['End transaction','active','partial','end of last statement'],['Commit','partial','committed','[commit, T1]'],['Failure','active','failed','error during execution'],['Failure','partial','failed','problem found before commit'],['Abort / roll back','failed','aborted','[abort, T1]  changes undone']];
+let st='none';const log=[];
+function draw(){let h='<svg viewBox="0 0 720 260" width="100%" style="max-width:720px" role="img" aria-label="Transaction state diagram"><defs><marker id="tx-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a6272"/></marker></defs>';
+ const ln=(a,b)=>{const[x1,y1]=S[a],[x2,y2]=S[b];return '<line x1="'+(x1+65)+'" y1="'+(y1+22)+'" x2="'+(x2-68)+'" y2="'+(y2+22)+'" stroke="#4a6272" stroke-width="1.5" marker-end="url(#tx-a)"/>';};
+ let arrows=ln('active','partial')+ln('partial','committed')+ln('active','failed')+ln('failed','aborted')+'<line x1="330" y1="104" x2="330" y2="197" stroke="#4a6272" stroke-width="1.5" marker-end="url(#tx-a)"/><text x="338" y="156" font-size="12" fill="#4a6272">failure</text>';
+ Object.keys(S).filter(k=>k!=='none').forEach(k=>{const[x,y]=S[k];const on=k===st;h+='<rect x="'+(x-65)+'" y="'+y+'" width="130" height="44" rx="10" fill="'+(on?'#c9711c':'#e4f1f6')+'" stroke="#0b4f6c"/><text x="'+x+'" y="'+(y+27)+'" text-anchor="middle" font-size="13.5" font-weight="700" fill="'+(on?'#fff':'#0b4f6c')+'">'+N[k]+'</text>';});
+ document.getElementById('tx-svg').innerHTML=h+arrows+'</svg>';
+ const bw=document.getElementById('tx-btns');bw.innerHTML='';const seen=new Set();E.forEach(e=>{if(seen.has(e[0]))return;const ok=E.find(x=>x[0]===e[0]&&x[1]===st);seen.add(e[0]);const b=document.createElement('button');b.type='button';b.textContent=e[0];b.disabled=!ok;if(ok)b.className='main';b.addEventListener('click',()=>{st=ok[2];log.push(ok[3]+'   → '+N[st]);draw();});bw.appendChild(b);});
+ const r=document.createElement('button');r.type='button';r.textContent='Start over';r.addEventListener('click',()=>{st='none';log.length=0;draw();});bw.appendChild(r);
+ document.getElementById('tx-log').innerHTML=log.length?log.map(esc).join('<br>')+(st==='committed'?'<br><b>Committed: the changes are permanent.</b>':st==='aborted'?'<br><b>Aborted: the database is back to its earlier state.</b>':''):'Log is empty. Press Begin transaction.';}
+draw();};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

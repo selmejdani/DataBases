@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data mining · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lecture 18</div>
+<h1>Data Mining</h1><p>Data mining is the automated discovery of interesting, previously unknown and useful patterns in large amounts of data. It is one step in knowledge discovery (KDD).</p><ul class="goals"><li>Explain why data mining is needed</li><li>List the steps of the KDD process</li><li>Tell association, classification, clustering and outlier analysis apart</li><li>Name typical applications and major issues</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>Why data mining?</h3><p>Data has exploded from terabytes to petabytes, from business (web, e-commerce, transactions, stocks), science (remote sensing, bioinformatics) and society (news, cameras, video). "We are drowning in data, but starving for knowledge."</p>
+<p><b>Data mining</b> (knowledge discovery from data) extracts <b>interesting</b> patterns: non-trivial, implicit, previously unknown and potentially useful. Other names: knowledge extraction, data/pattern analysis, data archaeology, data dredging, information harvesting, business intelligence.</p>
+<div class="tip">Not data mining: simple search or query processing, or an expert system, because those do not discover new patterns.</div><div class="check" data-c="0"><div class="q">Quick check: Which best describes data mining?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>The KDD process</h3><ol><li><b>Data cleaning</b>: remove noise and inconsistent data.</li><li><b>Data integration</b>: combine multiple sources.</li><li><b>Data selection</b>: retrieve the data relevant to the task.</li><li><b>Data transformation</b>: consolidate into forms suitable for mining (summaries, aggregates, normalization, feature selection, dimension reduction).</li><li><b>Data mining</b>: apply intelligent methods to extract patterns.</li><li><b>Pattern evaluation</b>: identify the truly interesting patterns.</li><li><b>Knowledge presentation</b>: visualize and present the knowledge.</li></ol>
+<p>A data warehouse and <b>data cubes</b> (for example sales by product, month and city) often feed this process.</p><div class="check" data-c="1"><div class="q">Quick check: Which KDD step removes noise and inconsistent data?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>What kinds of data?</h3><ul><li>Database-oriented: relational databases, data warehouses, transactional databases.</li><li>Advanced: data streams and sensor data, time-series and sequences, graphs and social networks, spatial and spatio-temporal data, multimedia, text and the web.</li></ul>
+<p>Mining can be <b>descriptive</b> (summarize what is in the data) or <b>predictive</b> (forecast unknown or future values).</p><div class="check" data-c="2"><div class="q">Quick check: Forecasting next month's sales is…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>What kinds of patterns?</h3><div class="scroll"><table><tr><th>Function</th><th>What it does</th><th>Example</th></tr>
+<tr><td><b>Characterization and discrimination</b></td><td>Summarize or contrast classes</td><td>Compare dry vs wet regions</td></tr>
+<tr><td><b>Association and correlation</b></td><td>Find items that occur together</td><td>Diaper → beer in shopping baskets</td></tr>
+<tr><td><b>Classification</b></td><td>Learn a model from labelled data to predict a class</td><td>Approve or decline a loan</td></tr>
+<tr><td><b>Clustering</b></td><td>Group unlabelled data by similarity</td><td>Customer segments for marketing</td></tr>
+<tr><td><b>Outlier analysis</b></td><td>Find objects that do not fit the general pattern</td><td>Credit card fraud</td></tr>
+<tr><td><b>Trend and evolution</b></td><td>Patterns over time</td><td>Stock market trends</td></tr></table></div>
+<p>Classification is <b>supervised</b> (classes known in advance); clustering is <b>unsupervised</b> (groups are discovered).</p><div class="check" data-c="3"><div class="q">Quick check: Grouping customers into segments without predefined labels is…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>Technologies, applications and issues</h3><p><b>Technologies</b> come from statistics, machine learning, pattern recognition, databases and data warehousing, visualization, algorithms and high-performance computing.</p>
+<p><b>Applications</b>: web page analysis and recommendation, collaborative analysis, market basket analysis, targeted marketing, fraud detection, biological and medical data, software engineering and social media.</p>
+<p><b>Major issues</b>: mining methodology (new kinds of knowledge, noisy or incomplete data, judging interestingness), user interaction, efficiency and scalability, diverse data types, and data mining and society (<b>privacy</b>, security and social impact).</p><div class="check" data-c="4"><div class="q">Quick check: Which is a societal issue in data mining?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>Walk through the KDD process</h3><div id="step12"></div><h3 style="margin-top:24px">Which kind of pattern?</h3><p class="how">Choose the data mining function that fits each scenario.</p><div id="sort12"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="11_NoSQL_Distributed_and_Big_Data.html">← NoSQL and distributed</a><a href="index.html">All lessons</a><a href="13_Data_Warehousing.html">Data warehousing →</a></div>
+</main>
+<script>window.CH={"id": "l12", "sections": ["Why data mining?", "The KDD process", "What kinds of data?", "What kinds of patterns?", "Technologies, applications and issues"], "checks": [{"q": "Which best describes data mining?", "o": ["Discovering non-trivial, previously unknown, useful patterns in large data", "Running a simple SELECT query", "Backing up a database", "Designing an ER diagram"], "a": 0, "e": "The point is discovering something new."}, {"q": "Which KDD step removes noise and inconsistent data?", "o": ["Data cleaning", "Pattern evaluation", "Knowledge presentation", "Data mining"], "a": 0, "e": "Cleaning comes first."}, {"q": "Forecasting next month's sales is…", "o": ["Predictive mining", "Descriptive mining", "Data cleaning", "Normalization"], "a": 0, "e": "Predictive methods estimate unknown or future values."}, {"q": "Grouping customers into segments without predefined labels is…", "o": ["Clustering", "Classification", "Association", "Data cleaning"], "a": 0, "e": "Clustering is unsupervised."}, {"q": "Which is a societal issue in data mining?", "o": ["Privacy of personal data", "Block size", "Two-phase locking", "Lossless joins"], "a": 0, "e": "Mining personal data raises privacy concerns."}], "terms": [["Data mining", "Discovering interesting, previously unknown, useful patterns in large data"], ["KDD", "Knowledge discovery from data: cleaning through presentation"], ["Data cleaning", "Removing noise and inconsistent data"], ["Data integration", "Combining data from multiple sources"], ["Association rule", "Items that tend to occur together, like diaper → beer"], ["Classification", "Supervised learning to predict a known class label"], ["Clustering", "Unsupervised grouping of similar objects"], ["Outlier analysis", "Finding objects that do not fit the general pattern"], ["Descriptive mining", "Summarizing the properties of the data"], ["Predictive mining", "Estimating unknown or future values"], ["Data cube", "Multidimensional summary such as sales by product, time and place"]], "quiz": [{"q": "Credit card fraud detection is mainly an example of…", "o": ["Outlier analysis", "Clustering", "Association", "Data integration"], "a": 0, "e": "Fraud looks unlike normal transactions."}, {"q": "Which step comes first in the KDD process?", "o": ["Data cleaning", "Pattern evaluation", "Knowledge presentation", "Data mining"], "a": 0, "e": "Clean data before mining it."}, {"q": "Classification differs from clustering because…", "o": ["Classification learns from labelled data", "Clustering needs labels", "Classification has no model", "They are the same"], "a": 0, "e": "Supervised vs unsupervised."}, {"q": "\"Customers who buy bread often buy butter\" is…", "o": ["An association rule", "A classification", "An outlier", "A data cube"], "a": 0, "e": "Items occurring together."}, {"q": "Why is data mining needed?", "o": ["Data volume has exploded and hides useful knowledge", "Databases cannot store data", "SQL is too slow to run", "Backups are expensive"], "a": 0, "e": "Drowning in data, starving for knowledge."}, {"q": "Which is NOT data mining?", "o": ["Looking up one phone number with a query", "Finding customer segments", "Detecting unusual transactions", "Discovering products bought together"], "a": 0, "e": "Simple search discovers nothing new."}, {"q": "Feature selection and dimension reduction belong to which KDD stage?", "o": ["Data transformation / preprocessing", "Knowledge presentation", "Pattern evaluation", "Data mining"], "a": 0, "e": "They prepare the data for mining."}, {"q": "Mining patterns from web pages and links is…", "o": ["Web mining", "Normalization", "Transaction processing", "Hashing"], "a": 0, "e": "Text and link data from the web."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){const T=TABLE;STEPPER('step12',[
+ ['Raw data',T(['Cust','Age','City','Spent ($)'],[['C1','34','Edmonton','420'],['C2','','edmonton','95'],['C3','29','Calgary','-1'],['C4','61','Edmonton','880'],['C1','34','Edmonton','420']])+'<p>Missing age, inconsistent city spelling, an impossible amount and a duplicate row.</p>'],
+ ['1. Cleaning',T(['Cust','Age','City','Spent ($)'],[['C1','34','Edmonton','420'],['C2','(estimated) 40','Edmonton','95'],['C4','61','Edmonton','880']])+'<p>Fixed the spelling, filled or flagged the missing age, removed the bad record and the duplicate.</p>'],
+ ['2. Integration','<p>Joined with the online-orders system and the loyalty program, matching on customer ID.</p>'],
+ ['3. Selection','<p>Kept only what the task needs: age, city, total spent and visit count, for the last 12 months.</p>'],
+ ['4. Transformation','<p>Summed spending per customer, grouped ages into bands (18-30, 31-50, 51+), scaled values to 0-1.</p>'],
+ ['5. Data mining','<p>Ran clustering and found three groups: young bargain hunters, busy families and high-value older shoppers.</p>'],
+ ['6. Pattern evaluation','<p>Checked which groups are stable and useful. The high-value group is 12% of customers but 45% of revenue: interesting!</p>'],
+ ['7. Presentation','<p>A dashboard shows the three segments with charts, so marketing can design a loyalty offer for the high-value group.</p>']]);
+ SORTER('sort12',['Association','Classification','Clustering','Outlier'],[['Customers who buy chips often buy salsa.',0,''],['Predict whether a loan applicant will repay (yes/no) from past labelled loans.',1,''],['Group website visitors by browsing behaviour, with no labels.',2,''],['Spot a $9,000 purchase on a card that usually spends $40.',3,''],['Decide if an email is spam or not spam.',1,''],['Find students with similar study habits.',2,''],['A sensor reading far above all the others.',3,''],['Products frequently bought together on Fridays.',0,'']]);};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

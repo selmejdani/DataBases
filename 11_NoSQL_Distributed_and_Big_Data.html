@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoSQL and distributed · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lectures 16 and 17</div>
+<h1>NoSQL Systems, Distributed Databases and Big Data</h1><p>When data and users outgrow one server, systems spread data across many nodes. NoSQL systems trade some SQL features for scale, flexibility and availability.</p><ul class="goals"><li>Explain why NoSQL systems emerged</li><li>Compare horizontal and vertical scaling, replication and sharding</li><li>Name the four NoSQL families</li><li>Describe transparency, fragmentation, allocation, big data and Hadoop</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>Why NoSQL?</h3><p>Web-scale applications (social media, e-commerce, IoT) need to store huge, fast-growing, varied data and stay online all the time. Traditional relational systems scale mainly by buying a bigger server.</p>
+<div class="scroll"><table><tr><th></th><th>SQL (relational)</th><th>NoSQL</th></tr><tr><td>Schema</td><td>Fixed, defined first</td><td>Schema-less or schema-optional</td></tr><tr><td>Scaling</td><td>Mostly vertical</td><td>Horizontal (add nodes)</td></tr><tr><td>Query</td><td>SQL, joins</td><td>Simple CRUD APIs; joins in app code</td></tr><tr><td>Consistency</td><td>Strong (ACID)</td><td>Often eventual consistency</td></tr><tr><td>Best for</td><td>Structured transactions</td><td>Big, varied, fast data</td></tr></table></div><div class="check" data-c="0"><div class="q">Quick check: A key motivation for NoSQL systems is…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>Scalability, replication and sharding</h3><ul><li><b>Horizontal scalability</b>: add more nodes, even while running. <b>Vertical scalability</b>: make one node bigger.</li>
+<li><b>Replication</b>: keep copies on several nodes for availability and read speed. <b>Master-slave</b>: one master copy takes writes. <b>Master-master</b>: any replica accepts writes, so a reconciliation method resolves conflicts.</li>
+<li><b>Eventual consistency</b>: replicas may be briefly different but converge.</li>
+<li><b>Sharding</b> (horizontal partitioning): split records across nodes to spread the load. Combined with replication it gives load balancing and availability.</li>
+<li>Finding data: <b>hashing</b> h(K) picks the node for a key; <b>range partitioning</b> assigns key ranges to nodes and suits range queries.</li></ul><div class="check" data-c="1"><div class="q">Quick check: Distributing a table's records among multiple nodes is called…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>The four NoSQL families</h3><div class="scroll"><table><tr><th>Family</th><th>Stores data as</th><th>Examples</th></tr>
+<tr><td><b>Document</b></td><td>Self-describing documents (JSON, BSON)</td><td>MongoDB, CouchDB</td></tr>
+<tr><td><b>Key-value</b></td><td>A value looked up by a key</td><td>DynamoDB, Redis, Voldemort</td></tr>
+<tr><td><b>Column-based (wide column)</b></td><td>Column families; versions by timestamp</td><td>Google BigTable, Apache HBase, Cassandra</td></tr>
+<tr><td><b>Graph</b></td><td>Nodes and edges with properties</td><td>Neo4j</td></tr></table></div>
+<p>Apache HBase is based on concepts from Google BigTable and stores its data in HDFS.</p><div class="check" data-c="2"><div class="q">Quick check: Document-based NoSQL systems typically store data as…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>Distributed databases</h3><p>A <b>distributed database</b> is a set of logically related databases spread over a network, managed so it looks like one database.</p>
+<p><b>Transparency</b> hides the distribution:</p><ul><li><b>Location transparency</b>: commands do not depend on where data is.</li><li><b>Naming transparency</b>: objects are accessed by name without knowing location.</li><li><b>Replication transparency</b>: users do not know copies exist.</li><li><b>Fragmentation transparency</b>: users do not know how data is split.</li></ul>
+<p><b>Fragmentation</b>: horizontal (subsets of rows, such as customers by region) or vertical (subsets of columns). <b>Allocation</b>: <b>nonredundant</b> (each fragment at exactly one site, fragments disjoint), <b>partial replication</b> or <b>full replication</b> (fast reads, slow updates). A <b>global directory</b> records fragmentation, allocation and replication.</p>
+<p>Benefits: reliability and availability, data localization and parallel execution, and easier growth.</p><div class="check" data-c="3"><div class="q">Quick check: Which transparency lets users access an object by name without knowing its location?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>Big data and Hadoop</h3><p><b>Big data</b> ranges from terabytes (10¹² bytes) to petabytes (10¹⁵) and even exabytes (10¹⁸). Its characteristics (the Vs): <b>volume</b>, <b>velocity</b>, <b>variety</b>, <b>veracity</b> and <b>value</b>.</p>
+<p><b>Apache Hadoop</b> is an open-source framework for distributed storage and processing:</p><ul><li><b>HDFS</b> stores huge files in blocks, replicated (default <b>3 copies</b>) for durability and availability. It is designed for <b>batch processing with high throughput</b>, not low latency. One writer, many readers; data is read locally when possible to cut network traffic.</li>
+<li><b>MapReduce</b> processes data in parallel: <b>map</b> turns records into key-value pairs, and <b>reduce</b> combines the values for each key. The idea comes from map and reduce in functional languages such as LISP.</li></ul><div class="check" data-c="4"><div class="q">Quick check: What is the default replication factor for HDFS blocks?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>Sharding simulator</h3><p class="how">Six customer records are spread over 3 nodes. Switch between hash and range partitioning, turn on replication, then take a node offline to see which records are still available.</p>
+<div class="row" style="margin-bottom:10px"><span>Partitioning:</span><button type="button" id="sh-hash" class="main">Hash: ID mod 3</button><button type="button" id="sh-range">Range: ID 1-33 / 34-66 / 67-99</button></div>
+<div class="row" style="margin-bottom:10px"><label class="done" style="margin:0"><input type="checkbox" id="sh-rep"> Replicate each record to the next node</label></div>
+<div class="row" id="sh-fail" style="margin-bottom:10px"></div><div id="sh-nodes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px"></div><div class="fb" id="sh-msg" style="font-weight:600"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="10_Database_Security.html">← Database security</a><a href="index.html">All lessons</a><a href="12_Data_Mining.html">Data mining →</a></div>
+</main>
+<script>window.CH={"id": "l11", "sections": ["Why NoSQL?", "Scalability, replication and sharding", "The four NoSQL families", "Distributed databases", "Big data and Hadoop"], "checks": [{"q": "A key motivation for NoSQL systems is…", "o": ["High scalability", "Support for complex SQL joins", "Strict schemas", "More normalization"], "a": 0, "e": "They scale out across many nodes."}, {"q": "Distributing a table's records among multiple nodes is called…", "o": ["Sharding", "Replication", "Normalization", "Encryption"], "a": 0, "e": "Replication copies data; sharding splits it."}, {"q": "Document-based NoSQL systems typically store data as…", "o": ["Documents such as JSON", "Tables with joins", "Graphs only", "Fixed-length records"], "a": 0, "e": "MongoDB is the classic example."}, {"q": "Which transparency lets users access an object by name without knowing its location?", "o": ["Naming transparency", "Fragmentation transparency", "Replication transparency", "Vertical transparency"], "a": 0, "e": "Location transparency is about commands; naming is about names."}, {"q": "What is the default replication factor for HDFS blocks?", "o": ["3", "1", "2", "5"], "a": 0, "e": "Three copies protect against node failures."}], "terms": [["NoSQL", "Non-relational systems built for scale, flexibility and availability"], ["Horizontal scalability", "Growing capacity by adding more nodes"], ["Vertical scalability", "Growing capacity by making one node bigger"], ["Replication", "Keeping copies of data on several nodes"], ["Sharding", "Splitting records across nodes (horizontal partitioning)"], ["Eventual consistency", "Replicas may differ briefly but converge"], ["Location transparency", "Commands work without knowing where data is stored"], ["Fragmentation transparency", "Users do not see how data is split"], ["Horizontal fragment", "A subset of a table's rows"], ["Vertical fragment", "A subset of a table's columns"], ["HDFS", "Hadoop Distributed File System: replicated blocks, high throughput"], ["MapReduce", "Parallel processing with map and reduce steps"]], "quiz": [{"q": "A company chooses a document database because records have evolving attributes and the app scales by adding nodes. Which pairing explains it?", "o": ["Schema-optional design and horizontal scalability", "Strict schema and vertical scaling", "Sparse indexing and lock conversion", "ER specialization and recursion"], "a": 0, "e": "Flexible documents plus scale-out."}, {"q": "Which NoSQL system is based on Google BigTable?", "o": ["Apache HBase", "Neo4j", "Amazon DynamoDB", "MongoDB"], "a": 0, "e": "HBase is a BigTable-style column store on HDFS."}, {"q": "A disadvantage of fully replicating a distributed database at every site is…", "o": ["Slower update operations", "Better read performance", "Higher availability", "Faster local queries"], "a": 0, "e": "Every copy must be updated."}, {"q": "Fragmentation transparency means users know how the data is split.", "o": ["False", "True", "Only for vertical fragments", "Only in NoSQL"], "a": 0, "e": "Transparency hides the split."}, {"q": "In a nonredundant allocation, fragments are…", "o": ["Stored at exactly one site and disjoint", "Copied to every site", "Overlapping", "Stored only in the cloud"], "a": 0, "e": "No replication at all."}, {"q": "HDFS emphasizes…", "o": ["High throughput for batch processing", "Low latency for each request", "Many simultaneous writers per file", "Interactive editing"], "a": 0, "e": "It is built for large batch jobs."}, {"q": "Which is NOT one of the big data Vs?", "o": ["Versatility", "Volume", "Velocity", "Variety"], "a": 0, "e": "Veracity and value are the others."}, {"q": "For range queries, NoSQL systems commonly use…", "o": ["Range partitioning", "Hashing", "Full replication", "Encryption"], "a": 0, "e": "Neighbouring keys stay on the same node."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){
+const R=[[7,'Amina'],[12,'Leo'],[38,'Sara'],[45,'Omar'],[71,'Mei'],[90,'Ravi']];let mode='hash',down=-1;
+const home=id=>mode==='hash'?id%3:(id<=33?0:id<=66?1:2);
+function draw(){const rep=document.getElementById('sh-rep').checked;const nodes=[[],[],[]];
+ R.forEach(r=>{const h=home(r[0]);nodes[h].push([r,0]);if(rep)nodes[(h+1)%3].push([r,1]);});
+ const nw=document.getElementById('sh-nodes');nw.innerHTML='';
+ nodes.forEach((n,i)=>{const d=document.createElement('div');const off=i===down;d.style.cssText='border-radius:12px;padding:12px;border:2px solid '+(off?'var(--bad)':'var(--brand)')+';background:'+(off?'var(--badtint)':'var(--bg)');
+  d.innerHTML='<b>Node '+(i+1)+(off?' · offline':'')+'</b><div style="display:grid;gap:4px;margin-top:6px">'+(n.length?n.map(([r,c])=>'<span class="pill" style="'+(c?'background:var(--warmtint);color:var(--warm)':'')+(off?';opacity:.45;text-decoration:line-through':'')+'">#'+r[0]+' '+esc(r[1])+(c?' (copy)':'')+'</span>').join(''):'<span style="color:var(--soft)">empty</span>')+'</div>';nw.appendChild(d);});
+ const avail=R.filter(r=>{const h=home(r[0]);return h!==down||(rep&&(h+1)%3!==down);}).length;const m=document.getElementById('sh-msg');
+ if(down<0){m.className='fb';m.textContent='All nodes online. '+(mode==='hash'?'Hashing spreads the IDs evenly but neighbours like 38 and 45 land on different nodes.':'Range partitioning keeps nearby IDs together, which helps range queries.');}
+ else{m.className='fb '+(avail===R.length?'ok':'no');m.textContent='Node '+(down+1)+' is offline: '+avail+' of '+R.length+' records still available.'+(avail<R.length?' Turn on replication to keep them all.':' Replication kept every record available.');}}
+const f=document.getElementById('sh-fail');['No failures','Fail node 1','Fail node 2','Fail node 3'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',()=>{down=i-1;f.querySelectorAll('button').forEach(x=>x.classList.remove('main'));b.classList.add('main');draw();});f.appendChild(b);});f.firstChild.classList.add('main');
+document.getElementById('sh-hash').addEventListener('click',e=>{mode='hash';e.target.classList.add('main');document.getElementById('sh-range').classList.remove('main');draw();});
+document.getElementById('sh-range').addEventListener('click',e=>{mode='range';e.target.classList.add('main');document.getElementById('sh-hash').classList.remove('main');draw();});
+document.getElementById('sh-rep').addEventListener('change',draw);draw();};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMSC 291 Interactive Lessons</title><style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.lesson{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.lesson:hover{border-color:var(--brand2)}
+.lesson .n{font-size:14px;color:var(--soft);font-weight:600}
+.lesson h3{margin:4px 0 6px;font-size:20px;color:var(--brand2)}
+.lesson p{margin:0 0 12px;font-size:15.5px;color:var(--soft)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--warm)}
+.pl{font-size:13.5px;color:var(--soft);margin-top:6px}
+</style></head><body>
+<header class="hero"><div class="in"><div class="crumb">Introduction to File and Database Management</div><h1>COMSC 291 interactive lessons</h1>
+<p>One lesson per lecture. Each one has short explanations with quick checks, a hands-on activity, flip cards, a matching game and a quiz. Your progress is saved in this browser.</p></div></header>
+<main><div class="grid"><a class="lesson" href="01_Intro_to_Database_Systems.html"><div class="n">Lectures 1 and 2</div><h3>Introduction to Database Systems &amp; Database Users</h3><p>What a database and a DBMS are, why the database approach beats plain files, and who uses databases.</p><div class="prog"><i data-k="c291-l01"></i></div><div class="pl" data-k="c291-l01">Not started</div></a><a class="lesson" href="02_Database_System_Concepts_and_Architecture.html"><div class="n">Lectures 3 and 4</div><h3>Database System Concepts and Architecture</h3><p>Data models, schemas and states, the three-schema architecture, data independence, DDL and DML, and client/server tiers.</p><div class="prog"><i data-k="c291-l02"></i></div><div class="pl" data-k="c291-l02">Not started</div></a><a class="lesson" href="03_Relational_Model_and_Relational_Algebra.html"><div class="n">Lectures 5 and 6</div><h3>Relational Model and Relational Algebra</h3><p>Hierarchical and network history, relations, tuples and attributes, and the SELECT, PROJECT, set, product and JOIN operators.</p><div class="prog"><i data-k="c291-l03"></i></div><div class="pl" data-k="c291-l03">Not started</div></a><a class="lesson" href="04_ER_and_EER_Modeling.html"><div class="n">Lectures 7 and 8</div><h3>Data Modeling with the ER and EER Models</h3><p>The design process, entities and attributes, relationships and cardinality, mapping ER to tables, and EER specialization.</p><div class="prog"><i data-k="c291-l04"></i></div><div class="pl" data-k="c291-l04">Not started</div></a><a class="lesson" href="05_SQL.html"><div class="n">Lecture 9</div><h3>Structured Query Language (SQL)</h3><p>Data types, keys and constraints, SELECT-FROM-WHERE, joins, set operations, LIKE, NULL, and INSERT, UPDATE, DELETE. Includes a live SQL runner.</p><div class="prog"><i data-k="c291-l05"></i></div><div class="pl" data-k="c291-l05">Not started</div></a><a class="lesson" href="06_Functional_Dependencies_and_Normalization.html"><div class="n">Lecture 10</div><h3>Functional Dependencies and Normalization</h3><p>Functional, full, partial and transitive dependencies, anomalies, and the 1NF, 2NF, 3NF and BCNF normal forms.</p><div class="prog"><i data-k="c291-l06"></i></div><div class="pl" data-k="c291-l06">Not started</div></a><a class="lesson" href="07_File_Structures_Indexing_Hashing.html"><div class="n">Lectures 11 and 12</div><h3>File Structures, Indexing, Hashing and Physical Design</h3><p>Records and blocking, heap and sorted files, primary, clustering, secondary and multilevel indexes, B-trees, and hashing.</p><div class="prog"><i data-k="c291-l07"></i></div><div class="pl" data-k="c291-l07">Not started</div></a><a class="lesson" href="08_Transaction_Processing.html"><div class="n">Lecture 13</div><h3>Transaction Processing Concepts</h3><p>What a transaction is, read and write operations, why recovery is needed, failure types, transaction states, the log and ACID.</p><div class="prog"><i data-k="c291-l08"></i></div><div class="pl" data-k="c291-l08">Not started</div></a><a class="lesson" href="09_Concurrency_Control_and_Recovery.html"><div class="n">Lecture 14</div><h3>Concurrency Control and Recovery</h3><p>Shared and exclusive locks, the compatibility matrix, two-phase locking, deadlock prevention, detection with wait-for graphs, and recovery.</p><div class="prog"><i data-k="c291-l09"></i></div><div class="pl" data-k="c291-l09">Not started</div></a><a class="lesson" href="10_Database_Security.html"><div class="n">Lecture 15</div><h3>Database Security</h3><p>Confidentiality, integrity and availability, encryption, SQL injection, access control, policies and mobile database security.</p><div class="prog"><i data-k="c291-l10"></i></div><div class="pl" data-k="c291-l10">Not started</div></a><a class="lesson" href="11_NoSQL_Distributed_and_Big_Data.html"><div class="n">Lectures 16 and 17</div><h3>NoSQL Systems, Distributed Databases and Big Data</h3><p>Why NoSQL, scalability, replication and sharding, the four NoSQL families, distribution transparency, fragmentation, and Hadoop.</p><div class="prog"><i data-k="c291-l11"></i></div><div class="pl" data-k="c291-l11">Not started</div></a><a class="lesson" href="12_Data_Mining.html"><div class="n">Lecture 18</div><h3>Data Mining</h3><p>Why data mining, the KDD process, kinds of data and patterns (association, classification, clustering, outliers), applications and issues.</p><div class="prog"><i data-k="c291-l12"></i></div><div class="pl" data-k="c291-l12">Not started</div></a><a class="lesson" href="13_Data_Warehousing.html"><div class="n">Lecture 19</div><h3>Data Warehousing and OLAP</h3><p>Why data warehouses, dimensions, hierarchies and measures, OLAP operations, star, snowflake and constellation schemas, and ETL.</p><div class="prog"><i data-k="c291-l13"></i></div><div class="pl" data-k="c291-l13">Not started</div></a></div></main>
+<script>{document.querySelectorAll('.prog i').forEach(b=>{let p=0;try{p=(JSON.parse(localStorage.getItem(b.dataset.k)||'{}').pct)||0}catch(e){}b.style.width=p+'%';const l=b.parentNode.nextElementSibling;l.textContent=p?p+'% complete':'Not started';});}</script>
+</body></html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Normalization · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lecture 10</div>
+<h1>Functional Dependencies and Normalization</h1><p>Normalization tests a design against rules based on functional dependencies and splits tables to remove redundancy and update anomalies.</p><ul class="goals"><li>Read and classify functional dependencies</li><li>Explain insertion, deletion and update anomalies</li><li>Normalize a table to 1NF, 2NF and 3NF</li><li>Explain BCNF and how it differs from 3NF</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>Functional dependencies</h3><p>A <b>functional dependency (FD)</b> <b>X → Y</b> means: the value of X determines a unique value of Y. X is the <b>determinant</b>.</p>
+<ul><li><code>SSN → ENAME</code>: a social security number determines the employee name.</li><li><code>PNUMBER → {PNAME, PLOCATION}</code>.</li><li><code>{SSN, PNUMBER} → HOURS</code>.</li></ul>
+<p>FDs come from the meaning of the data, not from one table instance. They are used to judge the "goodness" of a design.</p><div class="check" data-c="0"><div class="q">Quick check: In the FD SSN → ENAME, which attribute is the determinant?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>Full, partial and transitive dependencies</h3><ul><li><b>Full functional dependency</b>: Y depends on <b>all</b> of a composite key; removing any part breaks it. <code>{SSN, PNUMBER} → HOURS</code>.</li>
+<li><b>Partial dependency</b>: a non-prime attribute depends on <b>part</b> of a candidate key. In R(<u>A, B</u>, C, D, E), if A → C then A → C is partial. Example: <code>CourseCode → CourseName</code> in ENROLMENT(<u>StudentID, CourseCode</u>, …).</li>
+<li><b>Transitive dependency</b>: X → Y and Y → Z, so X → Z through Y, where Y is not a key. <code>SSN → DNUMBER → DMGR_SSN</code>.</li>
+<li><b>Multivalued dependency</b>: one value determines a <b>set</b> of values independently of other attributes (a bike model with several colours and several years).</li></ul><div class="check" data-c="1"><div class="q">Quick check: In AB → CDE, A → C also holds. A → C is a…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>Why normalize? Anomalies</h3><p>One big table that mixes several themes causes:</p><ul><li><b>Insertion anomaly</b>: you cannot add a new department until it has an employee.</li><li><b>Deletion anomaly</b>: deleting the last employee of a department loses the department's data.</li><li><b>Update (modification) anomaly</b>: a department's manager is repeated on many rows, so changing it means updating them all.</li></ul>
+<p><b>Normalization</b> decomposes such relations. A good decomposition is <b>lossless</b> (nonadditive join) and, preferably, <b>dependency preserving</b>.</p><div class="check" data-c="2"><div class="q">Quick check: You cannot record a new course until a student enrols in it. Which anomaly is this?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>1NF, 2NF and 3NF</h3><ul><li><b>1NF</b>: every attribute is <b>atomic</b> and single-valued: no repeating groups, lists or nested tables. Fix: move the multivalued attribute to its own table (or expand rows).</li>
+<li><b>2NF</b>: in 1NF and <b>no partial dependency</b>: every non-prime attribute depends on the <b>whole</b> primary key. Fix: move the partially dependent attributes to a table keyed by that part.</li>
+<li><b>3NF</b>: in 2NF and <b>no transitive dependency</b>: no non-prime attribute depends on another non-prime attribute. Fix: move the transitive part to its own table.</li></ul>
+<div class="tip">Memory aid: every non-key attribute must depend on <b>the key</b> (1NF), <b>the whole key</b> (2NF) and <b>nothing but the key</b> (3NF).</div><div class="check" data-c="3"><div class="q">Quick check: A relation is in 2NF if it is in 1NF and…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>BCNF and the big picture</h3><p><b>Boyce-Codd normal form (BCNF)</b>: for <b>every</b> FD X → A, X must be a <b>superkey</b>. It is stricter than 3NF.</p>
+<ul><li>Each normal form is strictly stronger than the one before: every BCNF relation is in 3NF, every 3NF relation is in 2NF, and so on.</li><li>Some relations are in 3NF but <b>not</b> in BCNF, for example when a non-key attribute determines part of a key (Instructor → Course in an enrolment table).</li><li>The goal is BCNF, or at least 3NF; designers sometimes denormalize on purpose for speed.</li></ul><div class="check" data-c="4"><div class="q">Quick check: Which statement is true?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>Classify the dependencies</h3><p class="how">Table: <code>ENROLMENT(<u>StudentID</u>, <u>CourseCode</u>, StudentName, CourseName, Grade, DeptCode, DeptName)</code>. The key is {StudentID, CourseCode}. DeptCode belongs to the course.</p><div id="sort6"></div>
+<h3 style="margin-top:24px">Watch a table being normalized</h3><div id="step6"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="05_SQL.html">← SQL</a><a href="index.html">All lessons</a><a href="07_File_Structures_Indexing_Hashing.html">Files, indexing and hashing →</a></div>
+</main>
+<script>window.CH={"id": "l06", "sections": ["Functional dependencies", "Full, partial and transitive dependencies", "Why normalize? Anomalies", "1NF, 2NF and 3NF", "BCNF and the big picture"], "checks": [{"q": "In the FD SSN → ENAME, which attribute is the determinant?", "o": ["SSN", "ENAME", "{SSN, ENAME}", "Neither"], "a": 0, "e": "The left-hand side determines the right-hand side."}, {"q": "In AB → CDE, A → C also holds. A → C is a…", "o": ["Partial dependency", "Full dependency", "Transitive dependency", "Multivalued dependency"], "a": 0, "e": "C depends on only part of the key AB."}, {"q": "You cannot record a new course until a student enrols in it. Which anomaly is this?", "o": ["Insertion anomaly", "Deletion anomaly", "Update anomaly", "No anomaly"], "a": 0, "e": "The design forces unrelated data to exist first."}, {"q": "A relation is in 2NF if it is in 1NF and…", "o": ["No non-prime attribute is partially dependent on the primary key", "It has no foreign keys", "It has no NULLs", "Every attribute is part of the key"], "a": 0, "e": "2NF removes partial dependencies."}, {"q": "Which statement is true?", "o": ["There are relations in 3NF that are not in BCNF", "Every 3NF relation is in BCNF", "BCNF is weaker than 3NF", "2NF is stronger than BCNF"], "a": 0, "e": "BCNF is the stricter form."}], "terms": [["Functional dependency", "X → Y: a value of X determines a unique value of Y"], ["Determinant", "The left-hand side of a functional dependency"], ["Full functional dependency", "Depends on the whole composite key, not just part of it"], ["Partial dependency", "A non-prime attribute depends on part of a candidate key"], ["Transitive dependency", "X → Y and Y → Z, so Z depends on X through a non-key Y"], ["Prime attribute", "An attribute that belongs to some candidate key"], ["1NF", "All attribute values are atomic and single-valued"], ["2NF", "1NF with no partial dependencies"], ["3NF", "2NF with no transitive dependencies"], ["BCNF", "Every determinant is a superkey"], ["Update anomaly", "Repeated data forces many rows to change together"]], "quiz": [{"q": "A functional dependency X → Y means…", "o": ["X uniquely determines Y", "Y determines X", "X and Y are candidate keys", "X and Y must be composite"], "a": 0, "e": "Knowing X tells you Y."}, {"q": "A relation is in 1NF when…", "o": ["All attributes are atomic", "It has no foreign keys", "It has no NULLs", "It has one candidate key"], "a": 0, "e": "No repeating groups or nested values."}, {"q": "A relation is in 3NF if it is in 2NF and…", "o": ["No non-prime attribute is transitively dependent on the key", "No prime attribute depends on the key", "It has two candidate keys", "All attributes are foreign keys"], "a": 0, "e": "3NF removes transitive dependencies."}, {"q": "A relation is in BCNF if for every FD X → A…", "o": ["X is a superkey", "A is prime", "X is a foreign key", "A is composite"], "a": 0, "e": "Every determinant must be a superkey."}, {"q": "1NF allows multivalued attributes if they are stored in one column.", "o": ["False", "True", "Only for text", "Only with a key"], "a": 0, "e": "A list in one column breaks atomicity."}, {"q": "A relation can be in 1NF and still have anomalies.", "o": ["True", "False", "Only in BCNF", "Only without keys"], "a": 0, "e": "2NF and 3NF exist to remove the remaining anomalies."}, {"q": "Which pattern is a transitive dependency?", "o": ["X → Y and Y → Z, so X → Z", "X → Y only", "X and Z are both keys", "Y → X only"], "a": 0, "e": "Z depends on X through Y."}, {"q": "A non-prime attribute is fully functionally dependent on a composite key if…", "o": ["It depends on the whole key and not on any proper subset", "It depends on any part of the key", "It depends on a non-key attribute", "It is multivalued"], "a": 0, "e": "That is full functional dependency."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){SORTER('sort6',['Full','Partial','Transitive'],[
+ ['{StudentID, CourseCode} → Grade',0,'Grade needs both the student and the course.'],
+ ['StudentID → StudentName',1,'Depends on only part of the key.'],
+ ['CourseCode → CourseName',1,''],
+ ['CourseCode → DeptCode',1,''],
+ ['CourseCode → DeptCode → DeptName',2,'DeptName depends on the key through DeptCode, a non-key attribute.']]);
+ const T=TABLE;STEPPER('step6',[
+ ['Unnormalized',T(['StudentID','StudentName','Courses (code, name, grade)'],[['S1','Amina','CS101 Databases A; MA201 Stats B'],['S2','Leo','CS101 Databases B']])+'<p>The Courses cell holds a list: a repeating group. Not even 1NF.</p>'],
+ ['1NF',T(['StudentID','CourseCode','StudentName','CourseName','Grade'],[['S1','CS101','Amina','Databases','A'],['S1','MA201','Amina','Stats','B'],['S2','CS101','Leo','Databases','B']])+'<p>Every value is atomic. Key: {StudentID, CourseCode}. But StudentName and CourseName repeat: partial dependencies.</p>'],
+ ['2NF','<div class="row" style="align-items:flex-start;gap:16px"><div><b>STUDENT</b>'+T(['StudentID','StudentName'],[['S1','Amina'],['S2','Leo']])+'</div><div><b>COURSE</b>'+T(['CourseCode','CourseName','DeptCode','DeptName'],[['CS101','Databases','CS','Computing Science'],['MA201','Stats','MA','Mathematics']])+'</div><div><b>ENROLMENT</b>'+T(['StudentID','CourseCode','Grade'],[['S1','CS101','A'],['S1','MA201','B'],['S2','CS101','B']])+'</div></div><p>Partial dependencies are gone. COURSE still has a transitive dependency: CourseCode → DeptCode → DeptName.</p>'],
+ ['3NF','<div class="row" style="align-items:flex-start;gap:16px"><div><b>COURSE</b>'+T(['CourseCode','CourseName','DeptCode'],[['CS101','Databases','CS'],['MA201','Stats','MA']])+'</div><div><b>DEPARTMENT</b>'+T(['DeptCode','DeptName'],[['CS','Computing Science'],['MA','Mathematics']])+'</div></div><p>No transitive dependencies remain. Each fact is stored once: changing a department name touches one row.</p>']]);};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

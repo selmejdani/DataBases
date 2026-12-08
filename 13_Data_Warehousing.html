@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data warehousing · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lecture 19</div>
+<h1>Data Warehousing and OLAP</h1><p>A data warehouse integrates historical data from many sources for analysis and decision making. OLAP tools let analysts slice and summarize it.</p><ul class="goals"><li>Contrast a data warehouse with an operational (OLTP) database</li><li>Explain dimensions, hierarchies and measures</li><li>Use roll-up, drill-down, slice, dice and pivot</li><li>Compare star, snowflake and constellation schemas, and describe ETL</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>Why a data warehouse?</h3><p>Operational databases support day-to-day <b>OLTP</b> work: many short updates on current data. Decision makers need something else: integrated, historical, summarized data for analysis (<b>OLAP</b>).</p>
+<p>A data warehouse is <b>subject-oriented</b>, <b>integrated</b>, <b>non-volatile</b> (data is loaded and read, rarely changed) and <b>time-variant</b> (keeps history).</p>
+<div class="scroll"><table><tr><th></th><th>OLTP database</th><th>Data warehouse</th></tr><tr><td>Purpose</td><td>Run the business</td><td>Analyse the business</td></tr><tr><td>Data</td><td>Current, detailed</td><td>Historical, summarized</td></tr><tr><td>Operations</td><td>Many small updates</td><td>Large read-only queries</td></tr><tr><td>Design</td><td>Normalized</td><td>Star or snowflake schemas</td></tr></table></div><div class="check" data-c="0"><div class="q">Quick check: A data warehouse is mainly optimized for…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>Dimensions, hierarchies and measures</h3><ul><li><b>Facts</b> are the events being analysed (sales). <b>Measures</b> are their numbers (quantity, amount).</li><li><b>Dimensions</b> give the context: Product, Time, Store, Customer.</li>
+<li><b>Hierarchies</b> organize a dimension into levels of detail (<b>granularity</b>): Day → Month → Quarter → Year, or City → State → Country. Instances of levels are <b>members</b>.</li>
+<li>Kinds of hierarchies: <b>balanced</b> (same number of levels on every path), <b>unbalanced</b>, and <b>parent-child (recursive)</b>, such as employee → supervisor.</li>
+<li>Measures can be <b>additive</b> (sales amount: sum over every dimension), <b>semi-additive</b> (inventory level: not over time) or <b>non-additive</b> (unit price, percentages).</li></ul><div class="check" data-c="1"><div class="q">Quick check: Inventory level can be summed over stores but not over time. It is…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>OLAP operations</h3><ul><li><b>Roll-up</b>: climb a hierarchy to summarize (City → Country, Month → Quarter).</li>
+<li><b>Drill-down</b>: go down to more detail (Quarter → Month).</li>
+<li><b>Slice</b>: select one value of one dimension, giving a subcube (Store.City = 'Paris').</li>
+<li><b>Dice</b>: select on two or more dimensions (Country = 'France' and Quarter in Q1, Q2).</li>
+<li><b>Pivot (rotate)</b>: swap axes to view the data from another angle.</li></ul><div class="check" data-c="2"><div class="q">Quick check: Moving from Quarter to Month within the Time hierarchy is…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>Logical design: star, snowflake, constellation</h3><ul><li><b>Star schema</b>: one central <b>fact table</b> (foreign keys plus measures) surrounded by denormalized <b>dimension tables</b>. Simple and fast to query.</li>
+<li><b>Snowflake schema</b>: dimension tables are <b>normalized</b> into several tables (Product → Category → Department). Less redundancy, more joins.</li>
+<li><b>Constellation (galaxy) schema</b>: several fact tables share dimension tables (Sales and Shipping both use Time and Product).</li></ul>
+<pre><code>SALES_FACT(TimeKey, ProductKey, StoreKey, Quantity, Amount)
+TIME(TimeKey, Day, Month, Quarter, Year)
+PRODUCT(ProductKey, Name, Category)   STORE(StoreKey, City, Country)</code></pre>
+<p><b>Physical design</b> uses <b>materialized views</b> (precomputed aggregates) and <b>indexes</b> such as <b>bitmap indexes</b> (small, combined with logical operators) and join indexes.</p><div class="check" data-c="3"><div class="q">Quick check: A schema with one fact table and denormalized dimension tables is a…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>Architecture and ETL</h3><ul><li><b>Data sources</b>: operational databases and other internal or external sources.</li>
+<li><b>Back-end tier: ETL</b><ul><li><b>Extraction</b>: gather data from many heterogeneous sources (using ODBC, JDBC and similar).</li><li><b>Transformation</b>: <b>clean</b> (fix errors and formats) and <b>integrate</b> (reconcile sources) to fit the warehouse format.</li><li><b>Loading</b>: feed the warehouse, and <b>refresh</b> it on a schedule.</li></ul>A <b>data staging area</b> holds data during ETL.</li>
+<li><b>Data warehouse tier</b>: the enterprise warehouse, data marts and a <b>metadata repository</b> (business and technical metadata).</li>
+<li><b>OLAP tier</b>: OLAP servers. <b>Front-end tier</b>: reporting, analysis, data mining and visualization tools.</li></ul><div class="check" data-c="4"><div class="q">Quick check: Which ETL step fixes errors and reconciles data from different sources?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>OLAP cube explorer</h3><p class="how">Sales data by city and month. Apply OLAP operations and watch the table change.</p>
+<div class="row" id="ol-btns" style="margin-bottom:10px"></div><div class="ex" id="ol-desc"></div><div id="ol-out"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="12_Data_Mining.html">← Data mining</a><a href="index.html">All lessons</a><span></span></div>
+</main>
+<script>window.CH={"id": "l13", "sections": ["Why a data warehouse?", "Dimensions, hierarchies and measures", "OLAP operations", "Logical design: star, snowflake, constellation", "Architecture and ETL"], "checks": [{"q": "A data warehouse is mainly optimized for…", "o": ["Historical analysis and OLAP summarization", "Routine OLTP updates", "Storing passwords", "Real-time locking"], "a": 0, "e": "It supports decision making."}, {"q": "Inventory level can be summed over stores but not over time. It is…", "o": ["Semi-additive", "Additive", "Non-additive", "A dimension"], "a": 0, "e": "Adding stock levels across days makes no sense."}, {"q": "Moving from Quarter to Month within the Time hierarchy is…", "o": ["Drill-down", "Roll-up", "Slice", "Pivot"], "a": 0, "e": "Drill-down means more detail."}, {"q": "A schema with one fact table and denormalized dimension tables is a…", "o": ["Star schema", "Snowflake schema", "Constellation schema", "3NF schema"], "a": 0, "e": "The dimensions surround the fact table like a star."}, {"q": "Which ETL step fixes errors and reconciles data from different sources?", "o": ["Transformation", "Extraction", "Loading", "Refreshing"], "a": 0, "e": "Cleaning and integration happen in transformation."}], "terms": [["Data warehouse", "Integrated, historical, non-volatile data for analysis"], ["OLAP", "Online analytical processing: interactive multidimensional analysis"], ["Fact table", "Central table with measures and foreign keys to dimensions"], ["Dimension", "A perspective for analysis, such as Time or Product"], ["Measure", "A number being analysed, such as sales amount"], ["Hierarchy", "Levels of detail in a dimension, like Day → Month → Year"], ["Roll-up", "Summarize by moving up a hierarchy"], ["Drill-down", "Show more detail by moving down a hierarchy"], ["Slice", "Fix one value of one dimension"], ["Dice", "Select on two or more dimensions"], ["Star schema", "Fact table surrounded by denormalized dimension tables"], ["ETL", "Extract, transform and load data into the warehouse"]], "quiz": [{"q": "Which OLAP operation moves from a summarized level to a more detailed one?", "o": ["Drill-down", "Roll-up", "Slice", "Pivot"], "a": 0, "e": "Drill-down adds detail."}, {"q": "Selecting Store.City = 'Paris' to get a subcube is a…", "o": ["Slice", "Dice", "Roll-up", "Pivot"], "a": 0, "e": "One condition on one dimension."}, {"q": "A snowflake schema differs from a star schema because…", "o": ["Its dimension tables are normalized", "It has no fact table", "It has no dimensions", "It cannot be queried with SQL"], "a": 0, "e": "Snowflaking splits dimensions into more tables."}, {"q": "Several fact tables sharing dimension tables form a…", "o": ["Constellation schema", "Star schema", "Snowflake schema", "Heap file"], "a": 0, "e": "Also called a galaxy schema."}, {"q": "Which is an additive measure?", "o": ["Sales amount", "Unit price", "Inventory level over time", "Percentage margin"], "a": 0, "e": "Sales can be summed across every dimension."}, {"q": "The ETL step that gathers data from heterogeneous sources is…", "o": ["Extraction", "Transformation", "Loading", "Pivoting"], "a": 0, "e": "Extract comes first."}, {"q": "A data warehouse is described as non-volatile because…", "o": ["Data is loaded and read, and rarely updated in place", "It loses data on power off", "It is stored in RAM", "It is updated every second"], "a": 0, "e": "History is kept, not overwritten."}, {"q": "Which index type is small and combined with logical operators in warehouses?", "o": ["Bitmap index", "Primary index", "Hash bucket", "Clustering index"], "a": 0, "e": "Bitmaps suit low-cardinality attributes."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){
+const D=[];const cities=[['Paris','France'],['Lyon','France'],['Berlin','Germany'],['Munich','Germany']];const months=[['Jan','Q1'],['Feb','Q1'],['Mar','Q1'],['Apr','Q2'],['May','Q2'],['Jun','Q2']];
+const base={Paris:[120,135,150,160,170,180],Lyon:[60,62,70,75,72,80],Berlin:[110,100,115,125,130,140],Munich:[90,95,98,105,110,120]};
+cities.forEach(([c,co])=>months.forEach(([m,q],i)=>D.push({city:c,country:co,month:m,quarter:q,amt:base[c][i]})));
+let st={geo:'city',time:'quarter',slice:null,dice:false,pivot:false};
+function view(){let rows=D.filter(r=>(!st.slice||r.city===st.slice)&&(!st.dice||(r.country==='France'&&(r.quarter==='Q1'||r.quarter==='Q2'))));
+ const g=st.geo,t=st.time;const R=[...new Set(rows.map(r=>r[g]))],C=[...new Set(rows.map(r=>r[t]))];
+ const sum=(a,b)=>rows.filter(r=>r[g]===a&&r[t]===b).reduce((s,r)=>s+r.amt,0);
+ let head,body;if(!st.pivot){head=[(g==='city'?'City':'Country')+' \\ '+(t==='month'?'Month':'Quarter')].concat(C,'Total');body=R.map(a=>[a].concat(C.map(b=>sum(a,b)),C.reduce((s,b)=>s+sum(a,b),0)));}
+ else{head=[(t==='month'?'Month':'Quarter')+' \\ '+(g==='city'?'City':'Country')].concat(R,'Total');body=C.map(b=>[b].concat(R.map(a=>sum(a,b)),R.reduce((s,a)=>s+sum(a,b),0)));}
+ document.getElementById('ol-out').innerHTML=TABLE(head,body);}
+const ops=[['Reset','Starting view: sales (k$) by city and quarter.',()=>{st={geo:'city',time:'quarter',slice:null,dice:false,pivot:false};}],
+ ['Roll-up: City → Country','Roll-up climbs the Store hierarchy from City to Country, adding the cities together.',()=>{st.geo='country';}],
+ ['Drill-down: Quarter → Month','Drill-down moves down the Time hierarchy to monthly detail.',()=>{st.time='month';}],
+ ['Slice: City = Paris','Slice fixes one value of one dimension, giving a subcube for Paris only.',()=>{st.geo='city';st.slice='Paris';st.dice=false;}],
+ ['Dice: France, Q1–Q2','Dice selects on two dimensions: Country = France and Quarter in Q1, Q2.',()=>{st.geo='city';st.slice=null;st.dice=true;}],
+ ['Pivot','Pivot rotates the axes so time runs down the rows and places across the columns.',()=>{st.pivot=!st.pivot;}]];
+const bw=document.getElementById('ol-btns');ops.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o[0];b.addEventListener('click',()=>{o[2]();bw.querySelectorAll('button').forEach(x=>x.classList.remove('main'));b.classList.add('main');document.getElementById('ol-desc').innerHTML='<b>'+esc(o[0])+'.</b> '+esc(o[1]);view();});bw.appendChild(b);});
+bw.firstChild.click();};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

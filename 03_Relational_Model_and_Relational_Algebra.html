@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relational model and algebra · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lectures 5 and 6</div>
+<h1>Relational Model and Relational Algebra</h1><p>The relational model stores data in tables. Relational algebra is the set of operations that take relations in and give a relation back, the foundation of SQL.</p><ul class="goals"><li>Compare hierarchical, network and relational models</li><li>Use relational terminology correctly</li><li>Apply σ, π, ∪, ∩, −, × and ⋈</li><li>Translate simple algebra into SQL</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>Before relational: hierarchical and network models</h3><ul><li><b>Hierarchical model</b> (late 1950s/1960s, e.g. IBM IMS): a tree of parent-child records. Each child has one parent. Simple but rigid.</li>
+<li><b>Network model</b> (late 1960s): extends the hierarchy with <b>sets</b>, so a record can have several owners. More flexible, more complex.</li></ul>
+<p>Both were widely used before the relational model and laid the groundwork for it.</p><div class="check" data-c="0"><div class="q">Quick check: Which model introduced sets so that records could have multiple owners?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>The relational model</h3><p>Proposed by <b>Edgar F. Codd in 1970</b>, it is a mathematical model that organizes data into <b>relations</b> (tables).</p>
+<div class="scroll"><table><tr><th>Relational term</th><th>Everyday term</th></tr><tr><td>Relation</td><td>Table</td></tr><tr><td>Tuple</td><td>Row</td></tr><tr><td>Attribute</td><td>Column</td></tr><tr><td>Domain</td><td>Set of allowed values for an attribute</td></tr></table></div>
+<ul><li>Tuple order does not matter: a relation is a <b>set</b> of tuples.</li><li>Attribute values are <b>atomic</b> (no lists or composite values inside a cell).</li><li>A <b>primary key</b> uniquely identifies each tuple.</li></ul><div class="check" data-c="1"><div class="q">Quick check: Does the order of tuples change the meaning of a relation?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>SELECT (σ) and PROJECT (π)</h3><p><b>SELECT σ<sub>condition</sub>(R)</b> keeps the <b>rows</b> that satisfy a condition: a horizontal slice. Conditions use =, &lt;, ≤, &gt;, ≥, ≠ joined with AND, OR, NOT. For unordered domains (like colours) only = and ≠ make sense.</p>
+<pre><code>σ Dno=4 AND Salary&gt;25000 (EMPLOYEE)
+SELECT * FROM EMPLOYEE WHERE Dno = 4 AND Salary &gt; 25000;</code></pre>
+<p><b>PROJECT π<sub>attributes</sub>(R)</b> keeps chosen <b>columns</b>: a vertical slice. It removes duplicate tuples, like <code>SELECT DISTINCT</code>.</p>
+<pre><code>π Lname, Salary (EMPLOYEE)
+SELECT DISTINCT Lname, Salary FROM EMPLOYEE;</code></pre>
+<div class="tip">σ is commutative, and a chain of σs can be combined into one σ with AND.</div><div class="check" data-c="2"><div class="q">Quick check: Which operator chooses a subset of columns?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>Set operations: ∪, ∩, −</h3><p>These need <b>union-compatible</b> relations: same number of attributes with matching domains.</p><ul>
+<li><b>UNION R ∪ S</b>: tuples in R, in S or in both. Duplicates removed. Commutative and associative.</li>
+<li><b>INTERSECTION R ∩ S</b>: tuples in both. Commutative and associative.</li>
+<li><b>MINUS R − S</b>: tuples in R but not in S. <b>Not</b> commutative.</li></ul>
+<div class="ex"><b>Example.</b> STUDENT ∩ INSTRUCTOR gives people who are both; STUDENT − INSTRUCTOR gives students who are not instructors.</div><div class="check" data-c="3"><div class="q">Quick check: Which set operation is NOT commutative?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>Cartesian product (×)</h3><p><b>R × S</b> pairs every tuple of R with every tuple of S. If R has n<sub>R</sub> tuples and S has n<sub>S</sub>, the result has <b>n<sub>R</sub> × n<sub>S</sub></b> tuples and all the attributes of both. The relations do not need to be union-compatible.</p>
+<p>On its own the product is usually <b>meaningless</b> (it pairs unrelated rows). It becomes useful when followed by a <b>selection</b> that matches related attributes.</p>
+<pre><code>σ Age&gt;20 AND CourseName='Physics' (Students × Courses)
+SELECT * FROM Students CROSS JOIN Courses WHERE Age &gt; 20 AND CourseName = 'Physics';</code></pre><div class="check" data-c="4"><div class="q">Quick check: Students has 3 tuples and Courses has 4. How many tuples are in Students × Courses?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article><article class="card" id="s5"><h3>JOIN (⋈), equijoin and natural join</h3><p><b>JOIN R ⋈<sub>condition</sub> S</b> combines <b>related</b> tuples into longer tuples. It is a product followed by a selection, done in one step, so it avoids meaningless combinations.</p>
+<pre><code>DEPT_MGR ← DEPARTMENT ⋈ Mgr_ssn = Ssn EMPLOYEE
+RESULT   ← π Dname, Lname, Fname (DEPT_MGR)</code></pre>
+<ul><li><b>Equijoin</b>: the condition uses only <b>=</b>. The result keeps both matching columns.</li><li><b>Natural join (*)</b>: an equijoin on all attributes with the same name, keeping only <b>one</b> copy of each.</li></ul>
+<div class="tip"><b>Design link.</b> Conceptual design decides what data is stored (often with an ER model); logical design maps it to relations with keys and constraints; physical design decides storage.</div><div class="check" data-c="5"><div class="q">Quick check: Which join keeps only one copy of the matching same-named columns?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="5"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>Relational algebra playground</h3><p class="how">Press an operation to run it on the small tables and see the expression, the SQL and the result.</p>
+<div id="ra-base"></div><div class="row" id="ra-btns" style="margin:12px 0"></div><div class="ex" id="ra-expr"></div><div id="ra-out"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="02_Database_System_Concepts_and_Architecture.html">← Concepts and architecture</a><a href="index.html">All lessons</a><a href="04_ER_and_EER_Modeling.html">ER and EER modeling →</a></div>
+</main>
+<script>window.CH={"id": "l03", "sections": ["Before relational: hierarchical and network models", "The relational model", "SELECT (σ) and PROJECT (π)", "Set operations: ∪, ∩, −", "Cartesian product (×)", "JOIN (⋈), equijoin and natural join"], "checks": [{"q": "Which model introduced sets so that records could have multiple owners?", "o": ["Network model", "Hierarchical model", "Relational model", "Semi-structured model"], "a": 0, "e": "Sets made the network model more flexible than a strict tree."}, {"q": "Does the order of tuples change the meaning of a relation?", "o": ["No, a relation is a set of tuples", "Yes, the first tuple is the key", "Only if there is no primary key", "Yes, tuples must be sorted"], "a": 0, "e": "Order is not part of relational meaning."}, {"q": "Which operator chooses a subset of columns?", "o": ["PROJECT (π)", "SELECT (σ)", "UNION (∪)", "JOIN (⋈)"], "a": 0, "e": "π keeps columns; σ keeps rows."}, {"q": "Which set operation is NOT commutative?", "o": ["MINUS (−)", "UNION (∪)", "INTERSECTION (∩)", "All of them are commutative"], "a": 0, "e": "R − S is usually different from S − R."}, {"q": "Students has 3 tuples and Courses has 4. How many tuples are in Students × Courses?", "o": ["12", "7", "4", "3"], "a": 0, "e": "Every student is paired with every course: 3 × 4."}, {"q": "Which join keeps only one copy of the matching same-named columns?", "o": ["Natural join", "Equijoin", "Cartesian product", "Theta join with <"], "a": 0, "e": "A natural join removes the duplicate column."}], "terms": [["Relation", "A table: a set of tuples with the same attributes"], ["Tuple", "A row of a relation"], ["Attribute", "A column: one property of the tuples"], ["Domain", "The set of allowed values for an attribute"], ["SELECT (σ)", "Keeps the tuples that satisfy a condition"], ["PROJECT (π)", "Keeps chosen attributes and removes duplicate tuples"], ["Union-compatible", "Same number of attributes with matching domains"], ["Cartesian product (×)", "Pairs every tuple of one relation with every tuple of another"], ["JOIN (⋈)", "Combines related tuples from two relations into longer tuples"], ["Natural join", "Equijoin on same-named attributes, keeping one copy of each"]], "quiz": [{"q": "Which operator filters tuples using a condition?", "o": ["SELECT (σ)", "PROJECT (π)", "UNION (∪)", "DIVISION (÷)"], "a": 0, "e": "σ is the row filter."}, {"q": "The result of a PROJECT operation always contains duplicate tuples.", "o": ["False, PROJECT removes duplicates", "True, PROJECT keeps every row", "True, but only in SQL", "It depends on the key"], "a": 0, "e": "Relational π returns a set."}, {"q": "Who proposed the relational model, and when?", "o": ["Edgar F. Codd, 1970", "IBM IMS team, 1960", "Peter Chen, 1976", "Oracle, 1985"], "a": 0, "e": "Codd introduced it in 1970."}, {"q": "Which statement about the hierarchical model is true?", "o": ["It is a tree of parent-child records", "It allows many owners per record", "It is based on sets", "It uses SQL"], "a": 0, "e": "Each child has a single parent."}, {"q": "Find suppliers’ names for parts costing more than 500, given Suppliers(sID, sName) and Catalog(sID, pID, cost). Which expression works?", "o": ["π sName (Suppliers ⋈ σ cost&gt;500 (Catalog))", "σ cost&gt;500 (π sName (Suppliers))", "π sName (σ cost&gt;500 (Suppliers))", "Suppliers ∪ Catalog"], "a": 0, "e": "Filter Catalog, join to Suppliers, then project the name."}, {"q": "Why is JOIN usually preferred over CROSS PRODUCT + selection?", "o": ["It matches related tuples directly and avoids meaningless combinations", "CROSS PRODUCT is illegal in a DBMS", "JOIN always returns fewer columns", "JOIN cannot be implemented otherwise"], "a": 0, "e": "Same result, clearer and cheaper."}, {"q": "An equijoin condition uses…", "o": ["Only equality (=) comparisons", "Only inequality comparisons", "Any comparison and no attributes", "Set membership"], "a": 0, "e": "That is the definition of an equijoin."}, {"q": "In SQL, relational algebra’s σ condition goes in the…", "o": ["WHERE clause", "SELECT list", "FROM clause", "ORDER BY clause"], "a": 0, "e": "WHERE filters rows, like σ."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){
+const EMP={c:['Ssn','Name','Salary','Dno'],r:[[101,'Amina',72000,1],[102,'Leo',48000,2],[103,'Sara',55000,1],[104,'Omar',39000,3]]};
+const DEP={c:['Dnumber','Dname'],r:[[1,'Research'],[2,'Sales'],[3,'Admin']]};
+const A={c:['Name'],r:[['Amina'],['Leo'],['Sara']]},B={c:['Name'],r:[['Sara'],['Omar']]};
+document.getElementById('ra-base').innerHTML='<div class="row" style="align-items:flex-start;gap:20px"><div><b>EMPLOYEE</b>'+TABLE(EMP.c,EMP.r)+'</div><div><b>DEPARTMENT</b>'+TABLE(DEP.c,DEP.r)+'</div><div><b>STUDENT</b>'+TABLE(A.c,A.r)+'</div><div><b>INSTRUCTOR</b>'+TABLE(B.c,B.r)+'</div></div>';
+const uniq=rows=>{const s=new Set();return rows.filter(r=>{const k=JSON.stringify(r);if(s.has(k))return false;s.add(k);return true;});};
+const ops=[
+ ['σ Salary>50000','σ Salary&gt;50000 (EMPLOYEE)','SELECT * FROM EMPLOYEE WHERE Salary > 50000;',()=>({c:EMP.c,r:EMP.r.filter(r=>r[2]>50000)})],
+ ['π Name, Dno','π Name, Dno (EMPLOYEE)','SELECT DISTINCT Name, Dno FROM EMPLOYEE;',()=>({c:['Name','Dno'],r:uniq(EMP.r.map(r=>[r[1],r[3]]))})],
+ ['σ then π','π Name (σ Dno=1 (EMPLOYEE))','SELECT DISTINCT Name FROM EMPLOYEE WHERE Dno = 1;',()=>({c:['Name'],r:uniq(EMP.r.filter(r=>r[3]===1).map(r=>[r[1]]))})],
+ ['× product','EMPLOYEE × DEPARTMENT','SELECT * FROM EMPLOYEE CROSS JOIN DEPARTMENT;',()=>({c:EMP.c.concat(DEP.c),r:EMP.r.flatMap(e=>DEP.r.map(d=>e.concat(d)))})],
+ ['⋈ join','EMPLOYEE ⋈ Dno=Dnumber DEPARTMENT','SELECT * FROM EMPLOYEE JOIN DEPARTMENT ON Dno = Dnumber;',()=>({c:EMP.c.concat(DEP.c),r:EMP.r.flatMap(e=>DEP.r.filter(d=>d[0]===e[3]).map(d=>e.concat(d)))})],
+ ['∪ union','STUDENT ∪ INSTRUCTOR','SELECT Name FROM STUDENT UNION SELECT Name FROM INSTRUCTOR;',()=>({c:['Name'],r:uniq(A.r.concat(B.r))})],
+ ['∩ intersection','STUDENT ∩ INSTRUCTOR','SELECT Name FROM STUDENT INTERSECT SELECT Name FROM INSTRUCTOR;',()=>({c:['Name'],r:A.r.filter(a=>B.r.some(b=>b[0]===a[0]))})],
+ ['− minus','STUDENT − INSTRUCTOR','SELECT Name FROM STUDENT EXCEPT SELECT Name FROM INSTRUCTOR;',()=>({c:['Name'],r:A.r.filter(a=>!B.r.some(b=>b[0]===a[0]))})]];
+const btns=document.getElementById('ra-btns');
+ops.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o[0];b.addEventListener('click',()=>{btns.querySelectorAll('button').forEach(x=>x.classList.remove('main'));b.classList.add('main');const r=o[3]();
+ document.getElementById('ra-expr').innerHTML='<b>Algebra:</b> '+o[1]+'<br><b>SQL:</b> <code>'+esc(o[2])+'</code><br><b>Result:</b> '+r.r.length+' tuple'+(r.r.length===1?'':'s')+', '+r.c.length+' attribute'+(r.c.length===1?'':'s');
+ document.getElementById('ra-out').innerHTML=TABLE(r.c,r.r);});btns.appendChild(b);});
+btns.querySelector('button').click();};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

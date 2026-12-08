@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Files, indexing and hashing · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lectures 11 and 12</div>
+<h1>File Structures, Indexing, Hashing and Physical Design</h1><p>Physical design decides how records sit on disk and which access paths (indexes, hashing) make queries fast.</p><ul class="goals"><li>Calculate the blocking factor and number of blocks</li><li>Compare heap, sorted and hashed files</li><li>Tell primary, clustering and secondary indexes apart</li><li>Explain hashing, collisions and dynamic hashing</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>Records and blocks</h3><p>A <b>record</b> is a collection of field values describing one entity; a <b>file</b> is a sequence of records.</p>
+<ul><li><b>Fixed-length records</b>: every record has the same size, so the start of each field is easy to compute.</li><li><b>Variable-length records</b>: variable fields, optional or repeating fields; use separators or length prefixes.</li></ul>
+<p>Data moves between disk and memory in <b>blocks</b>. The <b>blocking factor</b> is the number of records per block:</p>
+<pre><code>bfr = ⌊ B / R ⌋     (B = block size, R = record size)
+b   = ⌈ r / bfr ⌉   (r = number of records, b = blocks needed)</code></pre>
+<p><b>Unspanned</b> records stay inside one block; <b>spanned</b> records can cross block boundaries. Large objects use <b>BLOB</b> (binary, such as images) and <b>CLOB</b> (character, such as free text). The <b>file header</b> stores block addresses and record formats.</p><div class="check" data-c="0"><div class="q">Quick check: Block size 512 bytes, record size 100 bytes, unspanned. What is the blocking factor?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>Heap, sorted and hashed files</h3><ul><li><b>Heap (unordered) file</b>: new records go at the <b>end</b>. Inserting is fast; searching needs a <b>linear search</b>, about b/2 blocks on average (b if not found).</li>
+<li><b>Sorted (ordered) file</b>: records ordered by an <b>ordering field</b>. Binary search costs about log₂ b blocks, but inserting means finding the position and shifting records (often using an overflow file).</li>
+<li><b>Hashed file</b>: a hash function on the hash field gives the bucket address. Very fast for equality search; not suited to range queries.</li></ul>
+<p>Typical file operations: Open, Reset, Find, FindNext, Read, Delete, Modify, Insert, Close, plus set-at-a-time FindAll and FindOrdered.</p><div class="check" data-c="1"><div class="q">Quick check: In a heap file, where are new records inserted?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>Single-level indexes</h3><p>An <b>index</b> is an extra access path: an ordered file of (field value, pointer) entries.</p>
+<div class="scroll"><table><tr><th>Index</th><th>Built on</th><th>Dense or sparse</th></tr>
+<tr><td><b>Primary</b></td><td>The ordering <b>key</b> field of a sorted file</td><td>Sparse: one entry per <b>block</b> (block anchor)</td></tr>
+<tr><td><b>Clustering</b></td><td>An ordering <b>non-key</b> field (values repeat)</td><td>Sparse: one entry per distinct value</td></tr>
+<tr><td><b>Secondary</b></td><td>Any non-ordering field, key or non-key</td><td>Dense on a key: one entry per record</td></tr></table></div>
+<p>A <b>dense</b> index has an entry for every record or search value; a <b>sparse</b> index has entries for only some. A file has at most one primary or one clustering index, but can have many secondary indexes.</p><div class="check" data-c="2"><div class="q">Quick check: A primary index always has one entry per record in the data file.</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>Multilevel indexes and B-trees</h3><p>A big index is itself searched with binary search. A <b>multilevel index</b> builds an index on the index, level after level, until the top level fits in one block. Each level divides the search space by the <b>fan-out</b>.</p>
+<p><b>B-trees and B⁺-trees</b> are dynamic multilevel indexes: balanced trees that stay efficient as records are inserted and deleted. B⁺-trees keep all data pointers in the leaves, which are linked for range searches.</p>
+<p><b>Indexes on multiple keys</b>: a composite index on (Dno, Age) helps queries that filter on both. Partitioned hashing combines hash values of several attributes, but records are not ordered by the key.</p><div class="check" data-c="3"><div class="q">Quick check: A composite key index is appropriate when…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>Hashing</h3><p>A <b>hash function</b> h(K) maps a key K to a bucket, for example <code>h(K) = K mod M</code>.</p>
+<ul><li><b>Collision</b>: two keys hash to the same full bucket. Handled with <b>overflow blocks (chaining)</b>, open addressing or multiple hashing.</li><li>Hashing is excellent for <b>equality</b> searches and poor for <b>range</b> queries.</li><li><b>Static hashing</b> has a fixed number of buckets. <b>Dynamic hashing</b>, <b>extendible hashing</b> and <b>linear hashing</b> let the file grow and shrink.</li></ul><div class="check" data-c="4"><div class="q">Quick check: Which method handles files whose size changes a lot?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article><article class="card" id="s5"><h3>Physical database design</h3><p>Choices depend on the <b>queries and transactions</b> (which attributes are searched, joined or sorted), their <b>frequency</b>, <b>time constraints</b>, and the <b>update frequency</b>.</p>
+<ul><li>Index attributes used often in WHERE, joins, ORDER BY and GROUP BY.</li><li>Minimize access paths on files that are <b>updated often</b>, because every index must be updated too.</li><li>Choose between ordered files, hashing and clustering based on equality vs range use.</li><li>Denormalize only when it clearly helps critical queries.</li></ul><div class="check" data-c="5"><div class="q">Quick check: Why limit indexes on frequently updated files?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="5"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>Block and index calculator</h3><p class="how">Change the numbers to see how many blocks a file needs and how fast each search method is.</p>
+<div class="row" id="calc-in" style="gap:14px"></div><div id="calc-out" style="margin-top:12px"></div>
+<h3 style="margin-top:24px">Hashing simulator</h3><p class="how">Insert keys into 5 buckets using h(K) = K mod 5. Each bucket holds 2 records; extra records go to an overflow chain.</p>
+<div class="row"><input id="h-key" type="number" inputmode="numeric" placeholder="Key, e.g. 37" style="font:inherit;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;width:160px;background:var(--card);color:var(--ink)"><button class="main" id="h-add" type="button">Insert</button><button id="h-rand" type="button">Insert 5 random</button><button id="h-clear" type="button">Clear</button></div>
+<div class="fb" id="h-msg"></div><div id="h-buckets" style="display:grid;gap:8px;margin-top:10px"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><a href="06_Functional_Dependencies_and_Normalization.html">← Normalization</a><a href="index.html">All lessons</a><a href="08_Transaction_Processing.html">Transactions →</a></div>
+</main>
+<script>window.CH={"id": "l07", "sections": ["Records and blocks", "Heap, sorted and hashed files", "Single-level indexes", "Multilevel indexes and B-trees", "Hashing", "Physical database design"], "checks": [{"q": "Block size 512 bytes, record size 100 bytes, unspanned. What is the blocking factor?", "o": ["5", "5.12", "6", "512"], "a": 0, "e": "⌊512 / 100⌋ = 5 records per block."}, {"q": "In a heap file, where are new records inserted?", "o": ["At the end of the file", "At the beginning", "In sorted position", "In a hash bucket"], "a": 0, "e": "That is why insertion is cheap and search is slow."}, {"q": "A primary index always has one entry per record in the data file.", "o": ["False, it is sparse with one entry per block", "True", "True for every index", "Only on non-key fields"], "a": 0, "e": "Primary indexes use block anchors."}, {"q": "A composite key index is appropriate when…", "o": ["Several attributes are often used together in queries", "A table has no primary key", "Data never changes", "Only range queries are used"], "a": 0, "e": "The index matches the combined search condition."}, {"q": "Which method handles files whose size changes a lot?", "o": ["Dynamic (extendible or linear) hashing", "Static hashing with fixed buckets", "A heap file", "Linear search"], "a": 0, "e": "Dynamic hashing grows and shrinks the address space."}, {"q": "Why limit indexes on frequently updated files?", "o": ["Every insert or update must also update each index", "Indexes slow down reads", "Indexes use no space", "Indexes break primary keys"], "a": 0, "e": "More indexes mean more update work."}], "terms": [["Blocking factor (bfr)", "Number of records that fit in one block: ⌊B/R⌋"], ["Heap file", "Unordered file; new records go at the end"], ["Ordering field", "The field used to sort records in a sorted file"], ["Primary index", "Sparse index on the ordering key field, one entry per block"], ["Clustering index", "Index on an ordering non-key field whose values repeat"], ["Secondary index", "Index on a non-ordering field; dense when on a key"], ["Dense index", "One index entry for every record or search value"], ["Multilevel index", "An index on an index, until the top fits in one block"], ["B+-tree", "Balanced dynamic index; data pointers in linked leaves"], ["Hash function", "Maps a key to a bucket address"], ["Collision", "A new key hashes to a full bucket"], ["BLOB / CLOB", "Large binary objects / large character objects"]], "quiz": [{"q": "The blocking factor represents…", "o": ["The number of records that fit in a block", "The bytes per record", "Unused space in a block", "The longest record length"], "a": 0, "e": "bfr = ⌊B/R⌋."}, {"q": "A linear search through a file block by block is efficient.", "o": ["False, it reads b/2 blocks on average", "True", "True for sorted files", "Only with a hash index"], "a": 0, "e": "That is why indexes exist."}, {"q": "Hashing is not suitable for…", "o": ["Range queries", "Equality searches on the hash key", "Lookups by ID", "Finding one record fast"], "a": 0, "e": "Hashing scatters neighbouring values."}, {"q": "Which index provides an extra access path on a candidate key or a non-key field?", "o": ["Secondary index", "Primary index", "Clustering index", "File header"], "a": 0, "e": "Secondary indexes work on non-ordering fields."}, {"q": "A common way to handle hash collisions is…", "o": ["Overflow blocks (chaining)", "Sorting the records", "Compressing data", "Encrypting the key"], "a": 0, "e": "Extra records go to linked overflow blocks."}, {"q": "Which data type stores large free text?", "o": ["CLOB", "BLOB", "BOOLEAN", "CHAR(10)"], "a": 0, "e": "CLOB = character large object."}, {"q": "In a spanned organization, records…", "o": ["Can cross block boundaries", "Never cross block boundaries", "Must be fixed length", "Are always hashed"], "a": 0, "e": "Unspanned records stay inside one block."}, {"q": "Inserting into an ordered file requires…", "o": ["Finding the right position and shifting records", "Only appending at the end", "Rebuilding the hash function", "Nothing special"], "a": 0, "e": "That makes insertion expensive."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){
+const F=[['r','Records (r)',30000],['R','Record size R (bytes)',100],['B','Block size B (bytes)',1024],['V','Key size V (bytes)',9],['P','Pointer size P (bytes)',6]];
+const ci=document.getElementById('calc-in');F.forEach(f=>{const l=document.createElement('label');l.style.cssText='display:grid;font-size:14px;color:var(--soft);gap:4px';l.innerHTML=f[1]+'<input type="number" min="1" id="c-'+f[0]+'" value="'+f[2]+'" style="font:inherit;font-size:16px;min-height:42px;width:150px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink)">';ci.appendChild(l);});
+function calc(){const v=k=>Math.max(1,+document.getElementById('c-'+k).value||1);const r=v('r'),R=v('R'),B=v('B'),V=v('V'),P=v('P');
+ const o=document.getElementById('calc-out');if(R>B){o.innerHTML='<p class="fb no">A record is bigger than a block, so the file would need spanned records.</p>';return;}
+ const bfr=Math.floor(B/R),b=Math.ceil(r/bfr),lin=Math.ceil(b/2),bin=Math.ceil(Math.log2(b));const Ri=V+P,bfri=Math.floor(B/Ri),bi=Math.ceil(b/bfri),idx=Math.ceil(Math.log2(bi))+1;
+ o.innerHTML=TABLE(['Step','Formula','Result'],[['Blocking factor','⌊B / R⌋ = ⌊'+B+' / '+R+'⌋',bfr+' records per block'],['Data blocks','⌈r / bfr⌉ = ⌈'+r+' / '+bfr+'⌉',b+' blocks'],['Linear search (heap file)','b / 2 on average',lin+' block reads'],['Binary search (sorted file)','⌈log₂ b⌉',bin+' block reads'],['Primary index entries per block','⌊B / (V+P)⌋ = ⌊'+B+' / '+Ri+'⌋',bfri],['Index blocks (one entry per data block)','⌈b / bfri⌉',bi+' blocks'],['Search with the primary index','⌈log₂ bi⌉ + 1',idx+' block reads']])+'<p class="tip">The index search reads '+idx+' blocks instead of '+bin+' with binary search or '+lin+' with a linear scan.</p>';}
+ci.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+const M=5,CAP=2;let B=[];const msg=document.getElementById('h-msg'),bw=document.getElementById('h-buckets');
+function draw(){bw.innerHTML='';for(let i=0;i<M;i++){const keys=B.filter(x=>x%M===i);const main=keys.slice(0,CAP),ov=keys.slice(CAP);const d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px';
+ d.innerHTML='<b style="width:90px">Bucket '+i+'</b>'+[0,1].map(j=>'<span class="pill" style="min-width:52px;text-align:center">'+(main[j]!==undefined?main[j]:'·')+'</span>').join('')+(ov.length?'<span style="color:var(--warm);font-weight:700">→ overflow:</span>'+ov.map(k=>'<span class="pill" style="background:var(--warmtint);color:var(--warm)">'+k+'</span>').join(''):'');bw.appendChild(d);}}
+function add(k){if(!Number.isInteger(k)||k<0){msg.className='fb no';msg.textContent='Enter a whole number 0 or more.';return;}if(B.includes(k)){msg.className='fb no';msg.textContent=k+' is already stored.';return;}const h=k%M,n=B.filter(x=>x%M===h).length;B.push(k);msg.className='fb '+(n>=CAP?'no':'ok');msg.textContent='h('+k+') = '+k+' mod 5 = '+h+(n>=CAP?'. Bucket '+h+' is full: collision, so '+k+' goes to the overflow chain.':'. Stored in bucket '+h+'.');draw();}
+document.getElementById('h-add').addEventListener('click',()=>{const i=document.getElementById('h-key');add(parseInt(i.value,10));i.value='';i.focus();});
+document.getElementById('h-key').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('h-add').click();});
+document.getElementById('h-rand').addEventListener('click',()=>{for(let i=0;i<5;i++){let k;do{k=Math.floor(Math.random()*100)}while(B.includes(k));add(k);}});
+document.getElementById('h-clear').addEventListener('click',()=>{B=[];msg.textContent='';draw();});
+[12,7,22,3,17].forEach(add);msg.textContent='Example keys loaded: 12, 7, 22, 3, 17. Bucket 2 overflowed.';msg.className='fb';};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>

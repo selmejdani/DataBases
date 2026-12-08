@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intro to databases · COMSC 291</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0e1a20);--card:light-dark(#ffffff,#15252d);--ink:light-dark(#13232f,#e4eef2);--soft:light-dark(#4a6272,#9fb7c3);--line:light-dark(#d6e1e8,#29414c);--brand:#0b4f6c;--brand2:light-dark(#0b4f6c,#7cc8e6);--tint:light-dark(#e4f1f6,#183746);--warm:light-dark(#c9711c,#f0a45a);--warmtint:light-dark(#fdf0e1,#3a2a17);--good:light-dark(#1d7a46,#7ddba3);--goodtint:light-dark(#e3f5ea,#173a28);--bad:light-dark(#b3341f,#ff9a87);--badtint:light-dark(#fbe9e5,#3d1f1a);--code:light-dark(#0f1f27,#08131a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--brand2)}
+header.hero{background:var(--brand);color:#fff;padding:28px max(4vw,16px) 26px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .crumb{font-size:15px;color:#bfe3f0}
+.hero .crumb a{color:#bfe3f0}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:#d9eef6;max-width:70ch}
+.goals{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;font-size:15.5px;color:#e6f4f9}
+.goals li::before{content:"✓ ";color:#ffd08a;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);padding:14px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--brand2);border-color:var(--warm)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .3s}
+main{max-width:1100px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+section.part{margin-bottom:40px}
+h2{font-size:28px;line-height:1.2;margin:0 0 6px;color:var(--brand2)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p{margin:0 0 10px}
+.card ul,.card ol{margin:0 0 10px;padding-left:22px}
+.card li{margin:3px 0}
+.ex{background:var(--tint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.ex b:first-child{color:var(--brand2)}
+.tip{background:var(--warmtint);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+pre,code{font-family:Consolas,"SF Mono",Menlo,monospace}
+pre{background:var(--code);color:#d8f0e0;border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:8px 0}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.done{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--soft);cursor:pointer;user-select:none}
+.done input{width:20px;height:20px;accent-color:var(--warm)}
+button,.btn{font:inherit;font-size:15.5px;font-weight:600;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.check .q{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;min-height:44px;padding:8px 14px}
+.opt.right{background:var(--goodtint);border-color:var(--good)}
+.opt.wrong{background:var(--badtint);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:500}
+.flip .t{font-size:19px;font-weight:700;color:var(--brand2)}
+.flip .h{font-size:13px;color:var(--soft);margin-top:6px}
+.flip.back{background:var(--tint)}
+.flip.back .t{font-size:15.5px;font-weight:500;color:var(--ink)}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mrow b{color:var(--brand2)}
+select{font:inherit;font-size:15px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;width:100%}
+.mark{font-size:20px;text-align:center}
+.quiz .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.quiz .qn{color:var(--soft);font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--brand2)}
+.lab{background:var(--card);border:2px solid var(--brand);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.lab h3{margin:0 0 6px;font-size:21px}
+.lab .how{color:var(--soft);font-size:15.5px;margin:0 0 12px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--tint);font-size:14px;font-weight:600;color:var(--brand2)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.pager a{display:inline-block;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+@media(max-width:620px){.mrow{grid-template-columns:minmax(0,1fr) 28px}.mrow b{grid-column:1/-1}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hero"><div class="in">
+<div class="crumb"><a href="index.html">COMSC 291 interactive lessons</a> · Lectures 1 and 2</div>
+<h1>Introduction to Database Systems &amp; Database Users</h1><p>A database is a collection of related data. A DBMS is the software that creates it, keeps it correct and shares it safely with many users.</p><ul class="goals"><li>Define database, DBMS and database system</li><li>Explain the four characteristics of the database approach</li><li>Compare a file system with a DBMS</li><li>Name the main database users and their roles</li></ul></div></header>
+<nav class="tabs" aria-label="Lesson parts"><div class="in"><a href="#learn" class="on">Learn</a><a href="#lab">Try it</a><a href="#terms">Key terms</a><a href="#matching">Match</a><a href="#check">Quiz</a></div><div class="bar"><i id="bar"></i></div></nav>
+<main>
+<section class="part" id="learn"><h2>Learn</h2><p class="sub">Read each part, try the quick check, then tick it off.</p><article class="card" id="s0"><h3>What is a database?</h3><p>A <b>database</b> is a collection of related data with an implicit meaning. It represents one part of the real world, called the <b>miniworld</b> (or universe of discourse), and is built for specific users and purposes.</p>
+<ul><li>It is <b>logically coherent</b>: the data belongs together, it is not a random pile.</li><li>It has a <b>source</b>: data comes from real events such as sales, enrolments or payments.</li><li>It has <b>users</b> who actively use its contents.</li></ul>
+<div class="ex"><b>Example.</b> A college database stores students, courses, sections and grades. A change in the real world (a student registers) becomes a change in the database.</div>
+<div class="scroll"><table><tr><th>Student_ID</th><th>Name</th><th>Major</th></tr><tr><td>1021</td><td>Amina</td><td>CS</td></tr><tr><td>1034</td><td>Leo</td><td>Math</td></tr></table></div>
+<p>A table is also called a <b>relation</b>. Rows are <b>tuples</b> or records; columns are <b>attributes</b> or fields.</p><div class="check" data-c="0"><div class="q">Quick check: A row in a database table is also called a…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="0"> I understand this part</label></article><article class="card" id="s1"><h3>DBMS and database system</h3><p>A <b>Database Management System (DBMS)</b> is general-purpose software that lets you <b>define</b>, <b>construct</b>, <b>manipulate</b> and <b>share</b> databases.</p>
+<p><b>Database + DBMS = database system.</b> Users never touch the stored files directly; every request goes through the DBMS, which checks security, keeps data consistent and handles many users at once.</p>
+<div class="ex"><b>Example.</b> A sales manager needs stock levels, a customer service advisor needs customer accounts and a payroll officer needs staff details. All three use the same central database through the DBMS, and each sees only what they need.</div><div class="check" data-c="1"><div class="q">Quick check: Which statement is correct?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="1"> I understand this part</label></article><article class="card" id="s2"><h3>Characteristics of the database approach</h3><ol>
+<li><b>Self-describing nature.</b> The DBMS <b>catalog</b> stores metadata: table names, column names, data types and constraints. In a file system those definitions are buried inside each program.</li>
+<li><b>Insulation between programs and data (data abstraction).</b> Structure lives in the catalog, so adding a field to a table does not force every program to change. This is <b>program-data independence</b>.</li>
+<li><b>Support for multiple views.</b> Each user group sees its own subset of the data, or derived data that is not stored directly.</li>
+<li><b>Sharing and multiuser transaction processing.</b> Many users work at once; <b>concurrency control</b> makes sure two agents cannot book the same airline seat.</li></ol><div class="check" data-c="2"><div class="q">Quick check: Which characteristic is shown when the DBMS stores table and column definitions in its catalog?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="2"> I understand this part</label></article><article class="card" id="s3"><h3>File system vs DBMS</h3><div class="scroll"><table><tr><th></th><th>File system</th><th>DBMS</th></tr>
+<tr><td><b>Organization</b></td><td>Files and folders; manual naming conventions</td><td>Tables with a predefined schema and relationships</td></tr>
+<tr><td><b>Querying</b></td><td>Search by file name or path; little filtering</td><td>SQL queries and indexes</td></tr>
+<tr><td><b>Integrity</b></td><td>Manual; file permissions only</td><td>Keys, constraints and transactions</td></tr>
+<tr><td><b>Scale</b></td><td>Slows with many files and users</td><td>Built for large data and many users</td></tr>
+<tr><td><b>Best for</b></td><td>Documents, images, personal files</td><td>Business data: CRM, inventory, finance</td></tr></table></div>
+<div class="tip"><b>Redundancy problem.</b> When the same data is stored in several files, one update means changing every copy (duplicated effort), copies waste space, and copies can disagree (inconsistency).</div><div class="check" data-c="3"><div class="q">Quick check: A customer's address is different in the billing file and the shipping file. This is…</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="3"> I understand this part</label></article><article class="card" id="s4"><h3>Who uses a database?</h3><p><b>Actors on the scene</b> (end users):</p><ul>
+<li><b>Naive (parametric) users</b>: use ready-made programs, such as a bank teller using a "transfer" screen.</li>
+<li><b>Application programmers</b>: write the programs and apps.</li>
+<li><b>Sophisticated (casual) users</b>: query directly in a query language, such as analysts.</li>
+<li><b>Specialized users</b>: build special applications such as CAD or knowledge-base systems.</li></ul>
+<p><b>Workers behind the scene</b>:</p><ul><li><b>Database administrator (DBA)</b>: authorizes access, tunes performance, handles backup and recovery.</li><li><b>Database designers</b>: choose the structure and constraints before the database is built.</li><li>Tool developers, operators and maintenance staff.</li></ul><div class="check" data-c="4"><div class="q">Quick check: Who is responsible for granting access, tuning performance and taking backups?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="4"> I understand this part</label></article><article class="card" id="s5"><h3>Advantages, costs and uses</h3><p><b>Advantages of a DBMS:</b> controlling redundancy, restricting unauthorized access, efficient query processing (indexes and storage structures), backup and recovery, multiple user interfaces, complex relationships, integrity constraints, and inferencing with rules and triggers.</p>
+<p><b>When a DBMS may not be worth it:</b> a small, simple, single-user application with fixed requirements, or a system with tight real-time limits. A DBMS has costs: hardware, software, training and the overhead of security, concurrency and recovery.</p>
+<p><b>Where DBMSs are used:</b> universities, airlines, manufacturing, banking and finance, retail, human resources and telecommunications.</p><div class="check" data-c="5"><div class="q">Quick check: Which is NOT an advantage of using a DBMS?</div><div class="opts"></div><div class="fb"></div></div><label class="done"><input type="checkbox" data-s="5"> I understand this part</label></article></section>
+<section class="part" id="lab"><h2>Try it</h2><p class="sub">An interactive activity for this lecture.</p><div class="lab"><h3>File system or DBMS?</h3><p class="how">Read each statement and decide which approach it describes.</p><div id="sort1"></div></div></section>
+<section class="part" id="terms"><h2>Key terms</h2><p class="sub">Say the meaning out loud, then tap the card to check.</p><div class="cards" id="cards"></div></section>
+<section class="part" id="matching"><h2>Match the terms</h2><p class="sub">Choose the right meaning for each term, then press Check.</p><div class="match" id="match"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="mcheck" type="button">Check</button><button id="mnew" type="button">New set</button><span id="mres" class="score" style="font-size:18px"></span></div></section>
+<section class="part quiz" id="check"><h2>Quiz</h2><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="score" id="qscore"></span><button id="qreset" type="button">Start again</button></div><div id="quiz"></div></section>
+<div class="pager"><span></span><a href="index.html">All lessons</a><a href="02_Database_System_Concepts_and_Architecture.html">Concepts and architecture →</a></div>
+</main>
+<script>window.CH={"id": "l01", "sections": ["What is a database?", "DBMS and database system", "Characteristics of the database approach", "File system vs DBMS", "Who uses a database?", "Advantages, costs and uses"], "checks": [{"q": "A row in a database table is also called a…", "o": ["Tuple (record)", "Attribute", "Domain", "Schema"], "a": 0, "e": "Rows are tuples or records; columns are attributes."}, {"q": "Which statement is correct?", "o": ["A DBMS is software that creates and maintains databases", "A DBMS is the hardware that stores data", "A DBMS is the same thing as the data", "A DBMS is a programming language for websites"], "a": 0, "e": "The DBMS is software; together with the data it forms a database system."}, {"q": "Which characteristic is shown when the DBMS stores table and column definitions in its catalog?", "o": ["Self-describing nature", "Multiple views", "Concurrency control", "Backup and recovery"], "a": 0, "e": "The catalog holds metadata, data about the data."}, {"q": "A customer's address is different in the billing file and the shipping file. This is…", "o": ["Data inconsistency caused by redundancy", "Data independence", "Concurrency control", "A self-describing catalog"], "a": 0, "e": "Storing the same fact twice lets the copies drift apart."}, {"q": "Who is responsible for granting access, tuning performance and taking backups?", "o": ["The database administrator (DBA)", "A naive user", "An application programmer", "A sophisticated user"], "a": 0, "e": "Those are core DBA duties."}, {"q": "Which is NOT an advantage of using a DBMS?", "o": ["It is always cheaper than plain files", "It restricts unauthorized access", "It provides backup and recovery", "It enforces integrity constraints"], "a": 0, "e": "A DBMS has real costs; for tiny simple apps plain files can be cheaper."}], "terms": [["Database", "A logically coherent collection of related data that represents part of the real world"], ["DBMS", "Software used to define, construct, manipulate and share databases"], ["Database system", "The database together with the DBMS software"], ["Miniworld", "The part of the real world that a database represents"], ["Catalog (metadata)", "Stored definitions of the database structure and constraints"], ["Program-data independence", "Changing the data structure without changing the programs that use it"], ["View", "A subset or derived picture of the database for one group of users"], ["Concurrency control", "Makes sure simultaneous updates by many users give correct results"], ["Redundancy", "Storing the same fact in more than one place"], ["DBA", "The person who authorizes access, tunes and backs up the database"]], "quiz": [{"q": "A database is best described as…", "o": ["A collection of related data with implicit meaning", "Any collection of unrelated files", "A programming language", "A computer's hard drive"], "a": 0, "e": "A database is logically coherent and represents a miniworld."}, {"q": "Which is a characteristic difference between a file system and a DBMS?", "o": ["File systems rely on manual organization and naming conventions", "File systems support complex SQL queries", "A DBMS organizes data only in folders", "A DBMS cannot enforce constraints"], "a": 0, "e": "A DBMS uses a schema; file systems depend on manual naming."}, {"q": "Two travel agents try to book the last seat at the same moment and the DBMS lets only one succeed. Which feature is this?", "o": ["Concurrency control", "Self-describing catalog", "Data abstraction", "Data mining"], "a": 0, "e": "Concurrency control prevents conflicting simultaneous updates."}, {"q": "Different staff groups see different subsets of the same data. This is…", "o": ["Support for multiple views", "Physical data independence", "Redundancy", "Backup and recovery"], "a": 0, "e": "Views give each group its own perspective."}, {"q": "A bank teller using a fixed \"transfer\" screen is a…", "o": ["Naive (parametric) user", "Database designer", "Sophisticated user", "DBA"], "a": 0, "e": "Naive users work through predefined programs."}, {"q": "Which is a drawback of redundant data in separate files?", "o": ["Updates must be repeated and copies can become inconsistent", "Queries always run faster", "It improves security", "It removes the need for backups"], "a": 0, "e": "Duplicated effort, wasted space and inconsistency."}, {"q": "Where does a DBMS keep the definitions of tables and constraints?", "o": ["In the catalog (data dictionary)", "Inside every application program", "In the operating system kernel", "In the backup copy"], "a": 0, "e": "That is the self-describing nature of a database."}, {"q": "When might a DBMS NOT be the best choice?", "o": ["A small single-user app with simple, fixed requirements", "A bank with thousands of users", "An airline reservation system", "A university registration system"], "a": 0, "e": "The overhead of a DBMS may not pay off for tiny simple apps."}]};</script>
+<script>
+window.esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.SORTER=function(el,cats,items){
+ const box=document.getElementById(el);const res=document.createElement('div');res.className='score';res.style.fontSize='18px';res.style.marginTop='10px';
+ const list=document.createElement('div');list.style.display='grid';list.style.gap='8px';let got={};
+ items.forEach((it,i)=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px';
+  r.innerHTML='<div>'+esc(it[0])+'</div><div class="row"></div><div class="fb"></div>';const row=r.querySelector('.row'),fb=r.querySelector('.fb');
+  cats.forEach((c,ci)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>{row.querySelectorAll('button').forEach(x=>x.classList.remove('main'));
+   const ok=ci===it[1];b.classList.add('main');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct. ':'Not quite: it is '+cats[it[1]]+'. ')+(it[2]||'');got[i]=ok;
+   const n=Object.keys(got).length,k=Object.values(got).filter(Boolean).length;res.textContent=k+' / '+items.length+' correct'+(n===items.length?(k===items.length?' · perfect!':' · try the red ones again'):'');});row.appendChild(b);});
+  list.appendChild(r);});
+ box.appendChild(list);box.appendChild(res);};
+window.STEPPER=function(el,steps){
+ const box=document.getElementById(el);let i=0;
+ box.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill"></span><span class="row"><button type="button" data-d="-1">← Back</button><button type="button" class="main" data-d="1">Next →</button></span></div><div class="stepbody"></div>';
+ const pill=box.querySelector('.pill'),body=box.querySelector('.stepbody');
+ const show=()=>{pill.textContent='Step '+(i+1)+' of '+steps.length+': '+steps[i][0];body.innerHTML=steps[i][1];box.querySelector('[data-d="-1"]').disabled=i===0;box.querySelector('[data-d="1"]').disabled=i===steps.length-1;};
+ box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{i=Math.max(0,Math.min(steps.length-1,i+ +b.dataset.d));show();}));show();};
+window.TABLE=function(cols,rows){return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>';};
+</script>
+<script>window.LAB=function(){SORTER('sort1',['File system','DBMS'],[
+ ['Data is organized as files inside folders, found by name or path.',0,''],
+ ['Data lives in tables that follow a predefined schema.',1,''],
+ ['Supports complex queries written in SQL, with indexes for speed.',1,''],
+ ['Integrity depends on file permissions and manual checks.',0,''],
+ ['Primary keys, foreign keys and transactions keep data consistent.',1,''],
+ ['Performance drops as files and users grow.',0,''],
+ ['Best suited to documents, images and personal files.',0,''],
+ ['Ideal for CRM, inventory and financial systems.',1,''],
+ ['Data definitions are written inside each application program.',0,'That is why file systems lack program-data independence.'],
+ ['A catalog stores metadata about every table.',1,'The self-describing nature of a database.']]);};</script>
+<script>
+{
+const C=window.CH;const key='c291-'+C.id;
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+st.read=st.read||{};
+function progress(){const n=C.sections.length;const r=Object.values(st.read).filter(Boolean).length;const q=st.quiz?1:0;const m=st.match?1:0;
+ const pct=Math.round(((r/n)*0.6+q*0.3+m*0.1)*100);document.getElementById('bar').style.width=pct+'%';st.pct=pct;save();}
+document.querySelectorAll('.done input').forEach(cb=>{cb.checked=!!st.read[cb.dataset.s];cb.addEventListener('change',()=>{st.read[cb.dataset.s]=cb.checked;progress();});});
+/* inline checks */
+document.querySelectorAll('.check').forEach(box=>{
+ const d=C.checks[box.dataset.c];const opts=box.querySelector('.opts');const fb=box.querySelector('.fb');
+ shuf(d.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.className='opt';b.type='button';b.textContent=o.t;
+  b.addEventListener('click',()=>{opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+   if(o.i===d.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Correct. '+d.e;}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Not quite, try again.';}});opts.appendChild(b);});
+});
+/* flip cards */
+const cw=document.getElementById('cards');
+C.terms.forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.className='flip';b.innerHTML='<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';
+ b.addEventListener('click',()=>{const back=b.classList.toggle('back');b.innerHTML=back?'<span class="t">'+esc(d)+'</span><span class="h">'+esc(t)+' · tap to flip back</span>':'<span class="t">'+esc(t)+'</span><span class="h">Tap to see the meaning</span>';});cw.appendChild(b);});
+/* matching */
+const mw=document.getElementById('match');let picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));
+function buildMatch(){mw.innerHTML='';const defs=shuf(picks.map(p=>p[1]));
+ picks.forEach(([t,d],i)=>{const r=document.createElement('div');r.className='mrow';
+  r.innerHTML='<b>'+esc(t)+'</b><select aria-label="Meaning of '+esc(t)+'"><option value="">Choose the meaning…</option>'+defs.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><span class="mark"></span>';mw.appendChild(r);});
+ document.getElementById('mres').textContent='';}
+buildMatch();
+document.getElementById('mcheck').addEventListener('click',()=>{let ok=0;const rows=mw.querySelectorAll('.mrow');if([...rows].some(r=>!r.querySelector('select').value)){const res=document.getElementById('mres');res.textContent='Choose a meaning for every term first.';res.style.color='var(--bad)';return;}document.getElementById('mres').style.color='';
+ rows.forEach((r,i)=>{const v=r.querySelector('select').value;const m=r.querySelector('.mark');if(!v){m.textContent='';return;}const good=v===picks[i][1];m.textContent=good?'✅':'❌';if(good)ok++;});
+ const res=document.getElementById('mres');res.textContent=ok+' of '+rows.length+' correct'+(ok===rows.length?'. Well done!':'.');if(ok===rows.length){st.match=1;progress();}});
+document.getElementById('mnew').addEventListener('click',()=>{picks=shuf(C.terms).slice(0,Math.min(6,C.terms.length));buildMatch();});
+/* quiz */
+const qw=document.getElementById('quiz');let answered={},order=[];
+function buildQuiz(){qw.innerHTML='';answered={};order=shuf(C.quiz.map((q,i)=>i));
+ order.forEach((qi,n)=>{const q=C.quiz[qi];const c=document.createElement('div');c.className='qcard';
+  c.innerHTML='<div class="qn">Question '+(n+1)+' of '+order.length+'</div><div class="q" style="font-weight:600;margin:4px 0 10px">'+q.q+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=c.querySelector('.opts'),fb=c.querySelector('.fb');
+  shuf(q.o.map((t,i)=>({t,i}))).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.t;
+   b.addEventListener('click',()=>{if(qi in answered)return;answered[qi]=o.i===q.a;
+    if(answered[qi]){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Correct. '+q.e;}else{b.classList.add('wrong');[...opts.children].forEach(x=>{if(x.dataset.i==q.a)x.classList.add('right')});fb.className='fb no';fb.innerHTML='Not this one. '+q.e;}
+    upd();});b.dataset.i=o.i;opts.appendChild(b);});qw.appendChild(c);});upd();}
+function upd(){const n=Object.keys(answered).length,ok=Object.values(answered).filter(Boolean).length;
+ document.getElementById('qscore').textContent=n?ok+' / '+n+' correct'+(n===C.quiz.length?' · finished':''):'Answer the questions below';
+ if(n===C.quiz.length){st.quiz=Math.max(st.quiz||0,ok/n)||0.0001;st.best=Math.max(st.best||0,ok);progress();}}
+document.getElementById('qreset').addEventListener('click',buildQuiz);
+buildQuiz();
+/* tabs highlight */
+const links=[...document.querySelectorAll('nav.tabs a')];const parts=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+parts.forEach(p=>p&&io.observe(p));
+progress();
+if(window.LAB)try{window.LAB()}catch(e){console.error(e)}
+}
+</script>
+</body></html>
